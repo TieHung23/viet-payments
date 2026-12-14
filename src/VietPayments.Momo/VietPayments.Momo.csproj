@@ -4,4 +4,8 @@
     <ProjectReference Include="..\VietPayments.Core\VietPayments.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="VietPayments.Momo.Tests" />
+  </ItemGroup>
+
 </Project>
