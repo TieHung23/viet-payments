@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VietPayments.Momo\VietPayments.Momo.csproj" />
+  </ItemGroup>
+
+</Project>

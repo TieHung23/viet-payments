@@ -45,8 +45,8 @@ Mỗi cổng là **một package NuGet riêng**, chỉ phụ thuộc `VietPaymen
 
 ```bash
 dotnet build
-dotnet test                                   # chỉ unit test, không gọi mạng
-dotnet test --filter Category=Integration     # cần biến môi trường sandbox
+dotnet test --filter-not-trait "Category=Integration"   # chỉ unit test, không gọi mạng
+dotnet test --filter-trait "Category=Integration"       # cần biến môi trường sandbox
 dotnet pack -c Release -o ./artifacts
 dotnet format --verify-no-changes
 ```
@@ -118,11 +118,11 @@ public interface IPaymentGateway
 
 ## Kiểm thử
 
-- Framework: xUnit, kèm `FluentAssertions` hoặc `Shouldly` (chọn một, dùng thống nhất).
+- Framework: xUnit v3 chạy trên Microsoft.Testing.Platform (bật trong `global.json`), assertion dùng **Shouldly** (không dùng FluentAssertions vì v8 đổi sang license thương mại). Filter dùng cú pháp xUnit v3: `--filter-trait` / `--filter-not-trait`.
 - **Test vector**: với mỗi cổng, lấy ví dụ request và chữ ký từ tài liệu chính thức, rồi assert chữ ký sinh ra khớp từng ký tự.
 - Test cả trường hợp âm: chữ ký sai, thiếu field, sai thứ tự, số tiền bị sửa, chuỗi Unicode tiếng Việt có dấu trong `orderInfo`.
 - Unit test **không gọi mạng**. Mock HTTP bằng `HttpMessageHandler` giả.
-- Integration test gắn `[Trait("Category", "Integration")]` và tự skip khi thiếu biến môi trường (`VIETPAYMENTS_MOMO_PARTNER_CODE`, ...).
+- Integration test gắn `[Trait("Category", "Integration")]` và tự skip (`Assert.SkipWhen`) khi thiếu biến môi trường (`VIETPAYMENTS_MOMO_PARTNER_CODE`, ...).
 - Dùng `FakeTimeProvider` cho mọi logic liên quan thời gian và mã giao dịch.
 
 ## Cách làm việc với Claude
