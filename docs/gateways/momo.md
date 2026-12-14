@@ -1,126 +1,126 @@
-# MoMo: ghi chú spec (API v2 gateway)
+# MoMo: spec notes (API v2 gateway)
 
-Ghi chú nội bộ để triển khai `VietPayments.Momo`. Đây là tóm tắt, không thay thế tài liệu chính thức.
+Internal notes for implementing `VietPayments.Momo`. This is a summary; it does not replace the official documentation.
 
-## Nguồn và ngày đối chiếu
+## Sources and review date
 
-| Nguồn | Ghi chú |
-|-------|---------|
-| developers.momo.vn (v3 docs) | Ngày 2026-12-14 site lỗi chứng chỉ TLS (cert của `*.mservice.com.vn`) và trả 403, không đọc trực tiếp được. Đã đọc bản Wayback Machine chụp ngày **2026-08-08** của các trang: `payment/api/wallet/onetime`, `payment/api/result-handling/notification`, `payment/api/result-handling/resultcode`, `payment/api/payment-api/query`, `payment/api/payment-api/refund`, `payment/api/other/signature`, `payment/onboarding/test-instructions`. |
-| [momo-wallet/java](https://github.com/momo-wallet/java) | SDK Java chính thức (cập nhật 2024-10). Dùng để đối chiếu chuỗi ký tạo đơn, query, refund và endpoint. |
-| [momo-wallet/payment](https://github.com/momo-wallet/payment) | Mẫu chính thức nhiều ngôn ngữ. Dùng để đối chiếu chuỗi ký IPN/redirect. |
+| Source | Notes |
+|--------|-------|
+| developers.momo.vn (v3 docs) | On 2026-12-14 the site served a wrong TLS certificate (for `*.mservice.com.vn`) and returned 403, so it could not be read directly. Read from the Wayback Machine snapshot of **2026-08-08** of these pages: `payment/api/wallet/onetime`, `payment/api/result-handling/notification`, `payment/api/result-handling/resultcode`, `payment/api/payment-api/query`, `payment/api/payment-api/refund`, `payment/api/other/signature`, `payment/onboarding/test-instructions`. |
+| [momo-wallet/java](https://github.com/momo-wallet/java) | Official Java SDK (updated 2024-10). Used to cross-check the create, query and refund signature strings and the endpoints. |
+| [momo-wallet/payment](https://github.com/momo-wallet/payment) | Official samples in several languages. Used to cross-check the IPN/redirect signature string. |
 
-> Khi developers.momo.vn truy cập lại được, cần đọc lại các trang trên để chắc không có thay đổi sau 2026-08-08.
+> Once developers.momo.vn is reachable again, re-read the pages above to make sure nothing changed after 2026-08-08.
 
-## Endpoint
+## Endpoints
 
-| Môi trường | Base URL |
-|------------|----------|
+| Environment | Base URL |
+|-------------|----------|
 | Sandbox | `https://test-payment.momo.vn/v2/gateway/api` |
 | Production | `https://payment.momo.vn/v2/gateway/api` |
 
 | API | Method + path |
 |-----|---------------|
-| Tạo đơn | `POST /create` |
-| Truy vấn trạng thái | `POST /query` |
-| Hoàn tiền | `POST /refund` |
-| Truy vấn hoàn tiền | `POST /refund/query` |
+| Create payment | `POST /create` |
+| Query status | `POST /query` |
+| Refund | `POST /refund` |
+| Refund query | `POST /refund/query` |
 
-- Body request/response là JSON.
-- Timeout khi gọi API **tối thiểu 30 giây**.
+- Request and response bodies are JSON.
+- The client timeout for API calls must be **at least 30 seconds**.
 
-## Ký dữ liệu
+## Signing
 
-- HMAC-SHA256, key là `secretKey`, dữ liệu mã hóa UTF-8, kết quả hex **chữ thường**.
-- Chuỗi ký là `key=value` nối bằng `&`, key xếp a→z theo **danh sách cố định của từng API** (không phải mọi field trong body).
-- Giá trị đưa vào chuỗi ký là giá trị thô, **không URL-encode**. Field rỗng vẫn phải có mặt (ví dụ `extraData=`, `description=`).
-- `accessKey` có trong chuỗi ký nhưng **không** gửi trong body.
+- HMAC-SHA256, key is `secretKey`, data encoded as UTF-8, output is **lowercase** hex.
+- The signature string is `key=value` pairs joined with `&`, keys sorted a→z from a **fixed list per API** (not every field in the body).
+- Values go into the signature string raw, **without URL encoding**. Empty fields must still be present (for example `extraData=`, `description=`).
+- `accessKey` is part of the signature string but is **not** sent in the body.
 
-| API | Field trong chuỗi ký (đúng thứ tự) |
-|-----|-------------------------------------|
-| Tạo đơn | `accessKey, amount, extraData, ipnUrl, orderId, orderInfo, partnerCode, redirectUrl, requestId, requestType` |
-| Truy vấn | `accessKey, orderId, partnerCode, requestId` |
-| Hoàn tiền | `accessKey, amount, description, orderId, partnerCode, requestId, transId` |
-| Truy vấn hoàn tiền | `accessKey, orderId, partnerCode, requestId` |
-| IPN và redirect | `accessKey, amount, extraData, message, orderId, orderInfo, orderType, partnerCode, payType, requestId, responseTime, resultCode, transId` |
+| API | Fields in the signature string (in order) |
+|-----|-------------------------------------------|
+| Create | `accessKey, amount, extraData, ipnUrl, orderId, orderInfo, partnerCode, redirectUrl, requestId, requestType` |
+| Query | `accessKey, orderId, partnerCode, requestId` |
+| Refund | `accessKey, amount, description, orderId, partnerCode, requestId, transId` |
+| Refund query | `accessKey, orderId, partnerCode, requestId` |
+| IPN and redirect | `accessKey, amount, extraData, message, orderId, orderInfo, orderType, partnerCode, payType, requestId, responseTime, resultCode, transId` |
 
-**Chữ ký trong response:** tài liệu có mẫu chuỗi ký cho response tạo đơn nhưng mẫu bị lỗi gõ (`payUrl=&payUrl`), ví dụ response không có `signature`, và SDK Java không kiểm tra chữ ký response. Quyết định: **không bắt buộc** kiểm tra chữ ký response của các API gọi đi (kênh đã là HTTPS tới MoMo).
+**Response signatures:** the docs give a signature template for the create response, but the template has a typo (`payUrl=&payUrl`), the example response has no `signature`, and the Java SDK does not verify response signatures. Decision: verifying the signature of responses to outgoing API calls is **not required** (the channel is already HTTPS to MoMo).
 
-## Tạo đơn (`/create`, `requestType=captureWallet`)
+## Create payment (`/create`, `requestType=captureWallet`)
 
-Field gửi đi chính:
+Main request fields:
 
-| Field | Kiểu | Ghi chú |
-|-------|------|---------|
+| Field | Type | Notes |
+|-------|------|-------|
 | `partnerCode` | string(50) | |
-| `requestId` | string(50) | Duy nhất mỗi request; MoMo dùng để chống xử lý trùng |
-| `amount` | long | 1.000 – 50.000.000 VND |
+| `requestId` | string(50) | Unique per request; MoMo uses it for idempotency |
+| `amount` | long | 1,000 – 50,000,000 VND |
 | `orderId` | string(200) | Regex `^[0-9a-zA-Z]([-_.]*[0-9a-zA-Z]+)*$` |
 | `orderInfo` | string(255) | |
-| `redirectUrl` | string | WebLink hoặc AppLink |
-| `ipnUrl` | string | Chỉ chứa path, không ký tự đặc biệt/unicode/khoảng trắng trong tham số |
+| `redirectUrl` | string | WebLink or AppLink |
+| `ipnUrl` | string | Path only; parameters must not contain special/Unicode characters or spaces |
 | `requestType` | string | `captureWallet` |
-| `extraData` | string(1000) | Base64 của JSON, mặc định `""` |
-| `lang` | string | `vi` hoặc `en` |
+| `extraData` | string(1000) | Base64 of JSON, defaults to `""` |
+| `lang` | string | `vi` or `en` |
 | `signature` | string | |
 
-Tùy chọn: `subPartnerCode`, `storeName`, `storeId`, `orderGroupId`, `items` (tối đa 50), `deliveryInfo`, `userInfo`, `referenceId`, `autoCapture`.
+Optional: `subPartnerCode`, `storeName`, `storeId`, `orderGroupId`, `items` (up to 50), `deliveryInfo`, `userInfo`, `referenceId`, `autoCapture`.
 
 Response: `partnerCode, requestId, orderId, amount, responseTime, message, resultCode, payUrl, deeplink, qrCodeUrl, deeplinkMiniApp, userFee`.
-`qrCodeUrl` là **dữ liệu** để tự sinh QR, không phải link ảnh. Ở production phải xin quyền mới có `qrCodeUrl`, `deeplink`, `deeplinkMiniApp`.
+`qrCodeUrl` is the **data** to render a QR code yourself, not an image link. In production, `qrCodeUrl`, `deeplink` and `deeplinkMiniApp` require extra permission from MoMo.
 
-## IPN và redirect
+## IPN and redirect
 
-- IPN: MoMo `POST` tới `ipnUrl`, `Content-Type: application/json`.
-- Merchant phải trả **HTTP 204** trong vòng **15 giây**.
-- Redirect: `GET redirectUrl?{params}`, cùng bộ field và cùng chuỗi ký với IPN. Redirect **không** phải nguồn sự thật.
-- Trong JSON của IPN, `amount`, `transId`, `responseTime`, `resultCode` là **số**. Khi dựng chuỗi ký phải dùng đúng dạng text của số (không thêm `.0`, không định dạng hàng nghìn).
-- Field **không nằm trong chuỗi ký** nên **không được tin**: `partnerUserId`, `storeId`, `paymentOption`, `userFee`, `promotionInfo`.
-- Sau khi chữ ký đúng, ứng dụng vẫn phải đối chiếu `partnerCode`, `orderId`, `amount` với DB của mình.
+- IPN: MoMo sends a `POST` to `ipnUrl` with `Content-Type: application/json`.
+- The merchant must reply with **HTTP 204** within **15 seconds**.
+- Redirect: `GET redirectUrl?{params}`, with the same fields and the same signature string as the IPN. The redirect is **not** a source of truth.
+- In the IPN JSON, `amount`, `transId`, `responseTime` and `resultCode` are **numbers**. The signature string must use their exact text form (no `.0`, no thousands separators).
+- Fields **outside the signature string** must **not be trusted**: `partnerUserId`, `storeId`, `paymentOption`, `userFee`, `promotionInfo`.
+- After the signature checks out, the application must still compare `partnerCode`, `orderId` and `amount` with its own database.
 
-## Truy vấn (`/query`)
+## Query (`/query`)
 
 Request: `partnerCode, requestId, orderId, lang, signature`.
 Response: `partnerCode, requestId, orderId, extraData, amount, transId, payType, resultCode, refundTrans, message, responseTime, paymentOption, promotionInfo`.
 
-## Hoàn tiền (`/refund`, `/refund/query`)
+## Refund (`/refund`, `/refund/query`)
 
-- Hoàn một phần hoặc toàn bộ.
-- `orderId` của lệnh hoàn là mã **mới**, phải khác `orderId` của giao dịch gốc. Giao dịch gốc xác định bằng `transId`.
-- `amount`: tối thiểu 1.000 VND (10.000 VND nếu trả bằng thẻ ATM nội địa); tối đa 50.000.000 VND (30.000.000 VND với Tokenization).
+- Partial or full refunds.
+- The refund's `orderId` is a **new** id and must differ from the original payment's `orderId`. The original transaction is identified by `transId`.
+- `amount`: minimum 1,000 VND (10,000 VND for domestic ATM card payments); maximum 50,000,000 VND (30,000,000 VND for Tokenization).
 - Request: `partnerCode, orderId, requestId, amount, transId, lang, description, transGroup?, signature`.
 - Response: `partnerCode, orderId, requestId, amount, transId, resultCode, message, responseTime, transGroup?`.
-- `/refund/query` nhận `orderId` của **lệnh hoàn**, trả `refundTrans` (danh sách lệnh hoàn kèm `amount`, `resultCode`, `transId`, `createdTime`).
-- `transGroup` chỉ dùng cho Buy Now Pay Later: chưa hỗ trợ.
+- `/refund/query` takes the **refund's** `orderId` and returns `refundTrans` (refunds with `amount`, `resultCode`, `transId`, `createdTime`).
+- `transGroup` is only for Buy Now Pay Later: not supported yet.
 
-## resultCode và trạng thái chuẩn hóa
+## resultCode and normalized status
 
-Đề xuất quy đổi sang `PaymentStatus` (luôn giữ mã gốc trong `ProviderCode`):
+Proposed mapping to `PaymentStatus` (always keep the original code in `ProviderCode`):
 
-| resultCode | Ý nghĩa (tóm tắt) | `PaymentStatus` |
+| resultCode | Meaning (summary) | `PaymentStatus` |
 |------------|-------------------|-----------------|
-| `0` | Thành công | `Success` |
-| `9000` | Đã ủy quyền; tài liệu nói thanh toán 1 bước thì coi là thành công | `Success` |
-| `1000` | Đã khởi tạo, chờ người dùng xác nhận | `Pending` |
-| `7000`, `7002` | Đang xử lý | `Pending` |
-| `1003` | Bị hủy sau khi đã ủy quyền | `Cancelled` |
-| `1006` | Người dùng từ chối xác nhận | `Cancelled` |
-| `1017` | Merchant hủy | `Cancelled` |
-| `1001, 1002, 1004, 1005, 1007, 1026, 4001, 4002, 4100, 98, 99` | Thất bại (final) | `Failed` |
-| Mã khác | Chưa biết | `Unknown` |
+| `0` | Successful | `Success` |
+| `9000` | Authorized; the docs say to mark 1-step payments as successful | `Success` |
+| `1000` | Initiated, waiting for user confirmation | `Pending` |
+| `7000`, `7002` | Being processed | `Pending` |
+| `1003` | Cancelled after being authorized | `Cancelled` |
+| `1006` | User declined to confirm | `Cancelled` |
+| `1017` | Cancelled by the merchant | `Cancelled` |
+| `1001, 1002, 1004, 1005, 1007, 1026, 4001, 4002, 4100, 98, 99` | Failed (final) | `Failed` |
+| Any other code | Unknown | `Unknown` |
 
-Mã `10–47` (bảo trì, sai định dạng, xác thực merchant lỗi, trùng `requestId`/`orderId`, số tiền không hợp lệ...) là **lỗi của request**, không phải trạng thái giao dịch. Mã `1080, 1081, 1088` là lỗi hoàn tiền.
+Codes `10–47` (maintenance, bad format, merchant authentication failed, duplicated `requestId`/`orderId`, invalid amount...) are **request errors**, not transaction statuses. Codes `1080, 1081, 1088` are refund errors.
 
-Request trả mã không phải "final" có thể gửi lại; mã "final" thì MoMo xử lý idempotent theo `requestId`.
+Requests that return a non-final code may be retried; for final codes MoMo is idempotent on `requestId`.
 
-## Test vector
+## Test vectors
 
-Tài liệu có chữ ký mẫu cho tạo đơn, IPN, query, refund, refund query, nhưng **không công bố key** đã dùng. Đã thử cả 3 cặp key sandbox công bố trong repo GitHub chính thức của MoMo: không cặp nào tái tạo được chữ ký mẫu.
+The docs include example signatures for create, IPN, query, refund and refund query, but **do not publish the keys** used. All 3 sandbox key pairs published in MoMo's official GitHub repositories were tried: none reproduces the example signatures.
 
-Cách làm thay thế (ghi trong CLAUDE.md):
-1. Dùng đúng input của ví dụ trong tài liệu để dựng chuỗi ký; assert chuỗi ký khớp từng ký tự với mẫu trong bảng trên.
-2. Chữ ký kỳ vọng tính bằng công cụ độc lập với một key giả cố định, ví dụ:
+Alternative approach (recorded in CLAUDE.md):
+1. Build the signature string from the docs' example inputs exactly; assert it matches the template in the table above character for character.
+2. Compute the expected signature with an independent tool and a fixed fake key, for example:
    ```bash
    printf '%s' "$RAW" | openssl dgst -sha256 -hmac "$KEY" | awk '{print $2}'
    ```
-3. Không dùng key sandbox thật hay key trong repo MoMo làm key test.
+3. Never use real sandbox keys or keys from MoMo's repositories as test keys.
