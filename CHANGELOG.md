@@ -12,3 +12,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI on pull requests to `main`; CD publishing NuGet packages on push to `main`.
 - Core: `IPaymentGateway`, normalized `PaymentStatus`, request/result models, `PaymentGatewayException`.
 - Core: `PaymentSignature` helpers for HMAC-SHA256/512 and constant-time signature comparison.
+- MoMo: API v2 wire models and signature strings for create, query, refund and IPN (internal; no public API yet).
