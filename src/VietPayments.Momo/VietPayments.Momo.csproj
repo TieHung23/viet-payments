@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\VietPayments.Core\VietPayments.Core.csproj" />
+  </ItemGroup>
+
+</Project>
