@@ -10,5 +10,5 @@ internal sealed record MomoRefundRequest
     public required long TransId { get; init; }
     public required string Lang { get; init; }
     public required string Description { get; init; }
-    public required string Signature { get; init; }
+    public string Signature { get; init; } = "";
 }

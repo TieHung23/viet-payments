@@ -7,5 +7,5 @@ internal sealed record MomoQueryRequest
     public required string RequestId { get; init; }
     public required string OrderId { get; init; }
     public required string Lang { get; init; }
-    public required string Signature { get; init; }
+    public string Signature { get; init; } = "";
 }

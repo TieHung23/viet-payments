@@ -13,5 +13,5 @@ internal sealed record MomoCreatePaymentRequest
     public required string RequestType { get; init; }
     public required string ExtraData { get; init; }
     public required string Lang { get; init; }
-    public required string Signature { get; init; }
+    public string Signature { get; init; } = "";
 }
