@@ -35,7 +35,7 @@ jobs:
           name: nupkg
           path: artifacts/*.nupkg
 
-      # Chưa set secret NUGET_API_KEY thì bỏ qua. --skip-duplicate: version chưa tăng thì không phát hành lại.
+      # Skipped until the NUGET_API_KEY secret is set. --skip-duplicate: nothing is republished unless the version was bumped.
       - name: Push to NuGet
         if: env.NUGET_API_KEY != ''
         run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
