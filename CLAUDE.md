@@ -125,6 +125,18 @@ public interface IPaymentGateway
 - Integration test gắn `[Trait("Category", "Integration")]` và tự skip (`Assert.SkipWhen`) khi thiếu biến môi trường (`VIETPAYMENTS_MOMO_PARTNER_CODE`, ...).
 - Dùng `FakeTimeProvider` cho mọi logic liên quan thời gian và mã giao dịch.
 
+## Quy tắc Git & phát hành
+
+- `main` là nhánh chính. **Không push thẳng vào `main`**: mọi thay đổi đi qua PR.
+- Tạo nhánh từ `main` theo loại thay đổi: `feat/…`, `fix/…`, `test/…`, `docs/…`, `chore/…`, `ci/…`, `build/…` (ví dụ `feat/momo-create-payment`).
+- **Commit nhỏ, mỗi commit một thay đổi logic.** Không gộp nhiều tính năng hay nhiều loại thay đổi (code + CI + docs) vào một commit. PR cũng chỉ chứa một tính năng.
+- Message commit và tiêu đề PR theo Conventional Commits (`feat(momo): ...`, `fix(vnpay): ...`, `test(zalopay): ...`, `ci: ...`).
+- PR vào `main` chạy **CI** (`.github/workflows/ci.yml`): build, unit test (bỏ Integration), `dotnet format --verify-no-changes`. CI xanh mới được merge. Dùng **squash merge**.
+- Merge vào `main` chạy **CD** (`.github/workflows/cd.yml`): build, test, pack, push lên NuGet với `--skip-duplicate`.
+- **Phát hành bản mới**: trong PR, tăng `<Version>` ở `Directory.Build.props` (SemVer, prerelease dạng `0.x.y-alpha.n`) và ghi `CHANGELOG.md`. Không tăng version thì CD không phát hành gì mới.
+- API key NuGet chỉ nằm trong GitHub Secret `NUGET_API_KEY`. Chưa có secret thì CD bỏ qua bước push.
+- Repo hiện để **private** trong giai đoạn dev; chỉ chuyển public khi chủ repo yêu cầu.
+
 ## Cách làm việc với Claude
 
 - Trước khi viết code cho một cổng mới, đọc tài liệu chính thức của cổng đó và tóm tắt endpoint, field, chuỗi ký. Nếu tài liệu khác với mô tả trong file này, báo lại.
