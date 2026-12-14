@@ -86,13 +86,18 @@ public interface IPaymentGateway
 
 > ⚠️ Mô tả dưới đây dùng để định hướng. **Luôn đối chiếu với tài liệu chính thức mới nhất** của từng cổng trước khi viết code, và cập nhật file này nếu có khác biệt. Mỗi thuật toán ký phải có test vector lấy từ tài liệu chính thức.
 
-### MoMo (API v2, `/v2/gateway/api/create`)
+### MoMo (API v2, `/v2/gateway/api/*`)
+> Chi tiết và nguồn đối chiếu: [docs/gateways/momo.md](docs/gateways/momo.md).
 - HMAC-SHA256 với `secretKey`, kết quả là chuỗi hex chữ thường.
-- `rawSignature` là chuỗi `key=value` nối bằng `&`, **theo đúng thứ tự alphabet cố định** trong tài liệu. Với tạo đơn:
-  `accessKey, amount, extraData, ipnUrl, orderId, orderInfo, partnerCode, redirectUrl, requestId, requestType`
-- Chuỗi ký IPN dùng tập field khác (thêm `message, orderType, payType, responseTime, resultCode, transId`; xem tài liệu).
-- `extraData` là chuỗi base64, có thể rỗng nhưng vẫn phải có mặt trong chuỗi ký.
-- Trả lời IPN bằng HTTP 204.
+- `rawSignature` là chuỗi `key=value` nối bằng `&`, **theo đúng thứ tự alphabet cố định** của từng API, giá trị thô (không URL-encode):
+  - Tạo đơn (`/create`): `accessKey, amount, extraData, ipnUrl, orderId, orderInfo, partnerCode, redirectUrl, requestId, requestType`
+  - Truy vấn (`/query`) và truy vấn hoàn tiền (`/refund/query`): `accessKey, orderId, partnerCode, requestId`
+  - Hoàn tiền (`/refund`): `accessKey, amount, description, orderId, partnerCode, requestId, transId`
+  - IPN và redirect: `accessKey, amount, extraData, message, orderId, orderInfo, orderType, partnerCode, payType, requestId, responseTime, resultCode, transId`
+- `extraData` là base64 của JSON, có thể rỗng nhưng vẫn phải có mặt trong chuỗi ký.
+- IPN là `POST` JSON; trả lời bằng HTTP 204 trong vòng 15 giây. Field IPN không nằm trong chuỗi ký (`partnerUserId`, `storeId`, `paymentOption`, `userFee`, `promotionInfo`) thì không được tin.
+- Lệnh hoàn tiền dùng `orderId` **mới**, giao dịch gốc xác định bằng `transId`.
+- Không bắt buộc kiểm tra chữ ký response của API gọi đi (tài liệu không nhất quán, SDK chính thức cũng không kiểm tra).
 
 ### ZaloPay (API v2)
 - Tạo đơn: `mac = HMAC-SHA256(key1, "app_id|app_trans_id|app_user|amount|app_time|embed_data|item")`.
@@ -120,6 +125,8 @@ public interface IPaymentGateway
 
 - Framework: xUnit v3 chạy trên Microsoft.Testing.Platform (bật trong `global.json`), assertion dùng **Shouldly** (không dùng FluentAssertions vì v8 đổi sang license thương mại). Filter dùng cú pháp xUnit v3: `--filter-trait` / `--filter-not-trait`.
 - **Test vector**: với mỗi cổng, lấy ví dụ request và chữ ký từ tài liệu chính thức, rồi assert chữ ký sinh ra khớp từng ký tự.
+  - Nếu tài liệu không công bố key đã dùng cho chữ ký mẫu (trường hợp MoMo): dùng đúng input ví dụ của tài liệu, assert **chuỗi ký** khớp từng ký tự với mẫu chuỗi ký trong tài liệu, và lấy chữ ký kỳ vọng từ công cụ độc lập (`openssl dgst -sha256 -hmac`) với một key giả cố định. Ghi lệnh đã dùng vào comment của test.
+  - Không dùng key sandbox thật hay key công bố trong repo của cổng làm key test.
 - Test cả trường hợp âm: chữ ký sai, thiếu field, sai thứ tự, số tiền bị sửa, chuỗi Unicode tiếng Việt có dấu trong `orderInfo`.
 - Unit test **không gọi mạng**. Mock HTTP bằng `HttpMessageHandler` giả.
 - Integration test gắn `[Trait("Category", "Integration")]` và tự skip (`Assert.SkipWhen`) khi thiếu biến môi trường (`VIETPAYMENTS_MOMO_PARTNER_CODE`, ...).
