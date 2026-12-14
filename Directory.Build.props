@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <!-- Tăng version ở đây để CD phát hành bản mới lên NuGet -->
+    <!-- Bump the version here to have CD publish a new release to NuGet -->
     <Version>0.1.0-alpha.1</Version>
   </PropertyGroup>
 

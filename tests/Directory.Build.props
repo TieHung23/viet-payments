@@ -6,7 +6,7 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- Exit code 8 = không có test nào chạy (project rỗng, hoặc IntegrationTests bị filter loại hết) -->
+    <!-- Exit code 8 = no test ran (empty project, or IntegrationTests fully filtered out) -->
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --ignore-exit-code 8</TestingPlatformCommandLineArguments>
   </PropertyGroup>
 
