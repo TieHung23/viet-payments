@@ -1,0 +1,25 @@
+namespace VietPayments;
+
+/// <summary>
+/// A request to refund all or part of a successful payment.
+/// </summary>
+public sealed record RefundRequest
+{
+    /// <summary>The merchant's order id of the original payment.</summary>
+    public required string OrderId { get; init; }
+
+    /// <summary>The gateway's transaction id of the original payment.</summary>
+    public required string TransactionId { get; init; }
+
+    /// <summary>
+    /// The merchant's unique id for this refund. Reuse the same id when retrying,
+    /// so the gateway does not refund twice.
+    /// </summary>
+    public required string RefundId { get; init; }
+
+    /// <summary>The amount to refund in VND. Less than the paid amount for a partial refund.</summary>
+    public required long Amount { get; init; }
+
+    /// <summary>The reason for the refund.</summary>
+    public string? Description { get; init; }
+}
