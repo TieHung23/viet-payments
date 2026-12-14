@@ -1,5 +1,7 @@
 # VietPayments
 
+**English** | [Tiếng Việt](README.vi.md)
+
 > **Unofficial.** This project is not affiliated with, endorsed by, or supported by MoMo, ZaloPay, VNPay or any other payment provider. All trademarks belong to their respective owners.
 
 .NET libraries for integrating Vietnamese payment gateways behind one shared interface, so an application can switch or add gateways without rewriting its business code.
