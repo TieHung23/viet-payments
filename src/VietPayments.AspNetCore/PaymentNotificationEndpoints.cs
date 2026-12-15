@@ -14,7 +14,7 @@ public static class PaymentNotificationEndpoints
     /// <summary>
     /// Maps a <c>POST</c> endpoint that receives JSON notifications from <paramref name="gateway"/>.
     /// It verifies the signature, checks the order id and amount through <see cref="IPaymentNotificationHandler"/>,
-    /// skips orders that are already completed, then calls <see cref="IPaymentNotificationHandler.HandleAsync"/>.
+    /// then calls <see cref="IPaymentNotificationHandler.HandleAsync"/> for final results on orders that are not completed yet.
     /// </summary>
     /// <param name="endpoints">The route builder.</param>
     /// <param name="pattern">The route, for example <c>"/payments/momo/ipn"</c>.</param>
@@ -69,7 +69,9 @@ public static class PaymentNotificationEndpoints
             return;
         }
 
-        if (!order.IsCompleted)
+        // Pending or unknown results are not final: leave the order open so the final notification still applies.
+        var isFinal = notification.Status is PaymentStatus.Success or PaymentStatus.Failed or PaymentStatus.Cancelled or PaymentStatus.Refunded;
+        if (isFinal && !order.IsCompleted)
         {
             await handler.HandleAsync(gatewayName, notification, ct).ConfigureAwait(false);
         }

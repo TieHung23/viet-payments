@@ -18,6 +18,8 @@ public interface IPaymentNotificationHandler
 
     /// <summary>
     /// Applies a verified notification whose order id and amount match an order that is not completed yet.
+    /// Only final results are passed: <see cref="PaymentStatus.Success"/>, <see cref="PaymentStatus.Failed"/>,
+    /// <see cref="PaymentStatus.Cancelled"/> or <see cref="PaymentStatus.Refunded"/>.
     /// Gateways retry notifications, and two copies can arrive at the same time: make the update
     /// conditional on the order still being open (for example in a single database statement).
     /// </summary>
