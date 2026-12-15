@@ -8,4 +8,8 @@
     <ProjectReference Include="..\VietPayments.Core\VietPayments.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="VietPayments.AspNetCore.Tests" />
+  </ItemGroup>
+
 </Project>
