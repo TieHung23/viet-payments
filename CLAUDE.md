@@ -69,7 +69,7 @@ dotnet format --verify-no-changes
 - **Async**: every I/O API is `async`, takes a `CancellationToken` as its last parameter, and uses `ConfigureAwait(false)` in library code.
 - **Money**: use `long` (VND, no fractional part). Never `decimal`/`double` for amounts sent to a gateway. VNPay requires multiplying by 100 when sending; that happens inside the VNPay package, callers always pass the real amount.
 - **Time**: handle the GMT+7 time zone explicitly, never depend on the server's time zone. Inject `TimeProvider` so it can be tested.
-- **Configuration**: each gateway has an `XxxOptions` class, validated with `IValidateOptions<T>` at startup (ValidateOnStart). An `Environment { Sandbox, Production }` enum selects the endpoint.
+- **Configuration**: each gateway has an `XxxOptions` class, validated with `IValidateOptions<T>` at startup (ValidateOnStart). The `PaymentEnvironment { Sandbox, Production }` enum (Core) selects the endpoint.
 - Public APIs must have XML doc comments.
 - Do not add dependencies outside `Microsoft.Extensions.*` without discussing it first.
 

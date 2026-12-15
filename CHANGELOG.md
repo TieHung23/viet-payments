@@ -13,3 +13,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Core: `IPaymentGateway`, normalized `PaymentStatus`, request/result models, `PaymentGatewayException`.
 - Core: `PaymentSignature` helpers for HMAC-SHA256/512 and constant-time signature comparison.
 - MoMo: API v2 wire models and signature strings for create, query, refund and IPN (internal; no public API yet).
+- Core: `PaymentEnvironment` (`Sandbox`, `Production`).
+- MoMo: `MomoOptions` with startup validation, and `IMomoClient` implementing `IPaymentGateway` (create, query, refund, callback verification).
