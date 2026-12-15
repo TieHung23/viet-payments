@@ -43,6 +43,7 @@ tests/
   VietPayments.Momo.Tests/
   VietPayments.ZaloPay.Tests/
   VietPayments.VnPay.Tests/
+  VietPayments.AspNetCore.Tests/
   VietPayments.IntegrationTests/   # calls the real sandbox, runs only when env vars are set
 samples/
   VietPayments.Sample.Web/     # ASP.NET Core minimal API demo of the full flow: create order → redirect → IPN

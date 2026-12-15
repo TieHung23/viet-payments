@@ -16,3 +16,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Core: `PaymentEnvironment` (`Sandbox`, `Production`).
 - MoMo: `MomoOptions` with startup validation, and `IMomoClient` implementing `IPaymentGateway` (create, query, refund, callback verification).
 - MoMo: `services.AddMomo(...)` registers a typed HTTP client, resolvable as `IMomoClient` or `IPaymentGateway`, with options validated at startup.
+- AspNetCore: `PaymentCallbackReader` and `MapPaymentNotification`, an IPN endpoint that verifies the signature, checks order id and amount through `IPaymentNotificationHandler`, and skips orders that are already completed.
