@@ -106,6 +106,24 @@ public class MomoClientTests
         ex.InnerException.ShouldBeOfType<HttpRequestException>();
     }
 
+    private sealed class BrokenStream : MemoryStream
+    {
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken ct) => throw new IOException("connection reset");
+
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default) => throw new IOException("connection reset");
+    }
+
+    [Fact]
+    public async Task CreatePayment_wraps_failures_while_reading_the_response()
+    {
+        var handler = new FakeHttpHandler(() => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new BrokenStream()) });
+
+        var ex = await Should.ThrowAsync<PaymentGatewayException>(
+            () => Client(handler).CreatePaymentAsync(Order, TestContext.Current.CancellationToken));
+
+        ex.Gateway.ShouldBe("momo");
+    }
+
     [Fact]
     public async Task CreatePayment_throws_when_no_url_is_configured()
     {
