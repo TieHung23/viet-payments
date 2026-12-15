@@ -5,6 +5,7 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Options;
 using VietPayments.Momo.Models;
 using VietPayments.Momo.Signing;
+using VietPayments.Signing;
 
 namespace VietPayments.Momo;
 
@@ -137,8 +138,48 @@ internal sealed class MomoClient : IMomoClient
         };
     }
 
-    public CallbackVerificationResult VerifyCallback(IReadOnlyDictionary<string, string> data) =>
-        throw new NotSupportedException();
+    public CallbackVerificationResult VerifyCallback(IReadOnlyDictionary<string, string> data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (!data.TryGetValue("signature", out var signature) || string.IsNullOrEmpty(signature))
+        {
+            return CallbackVerificationResult.Invalid("Missing signature.");
+        }
+
+        // Only signed fields are read, and only after the signature checks out.
+        var raw = MomoSignature.IpnRaw(_options.AccessKey, data);
+        if (raw is null)
+        {
+            return CallbackVerificationResult.Invalid("Missing a signed field.");
+        }
+
+        if (!PaymentSignature.HexEquals(MomoSignature.Sign(_options.SecretKey, raw), signature))
+        {
+            return CallbackVerificationResult.Invalid("Invalid signature.");
+        }
+
+        if (data["partnerCode"] != _options.PartnerCode)
+        {
+            return CallbackVerificationResult.Invalid("Partner code does not match.");
+        }
+
+        if (!long.TryParse(data["amount"], NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+        {
+            return CallbackVerificationResult.Invalid("Invalid amount.");
+        }
+
+        int? resultCode = int.TryParse(data["resultCode"], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var code) ? code : null;
+        return new CallbackVerificationResult
+        {
+            IsValid = true,
+            OrderId = data["orderId"],
+            Amount = amount,
+            Status = MomoResultCodes.ToPaymentStatus(resultCode),
+            TransactionId = string.IsNullOrEmpty(data["transId"]) ? null : data["transId"],
+            ProviderCode = data["resultCode"],
+            ProviderMessage = data["message"],
+        };
+    }
 
     // MoMo answers request errors (4xx) with a JSON body carrying resultCode: those are returned as results.
     // No resultCode, a 5xx, or a transport failure is a communication error.
