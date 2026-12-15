@@ -17,7 +17,7 @@ public class PaymentNotificationEndpointsTests
                     IsValid = true,
                     OrderId = data["orderId"],
                     Amount = long.Parse(data["amount"]),
-                    Status = PaymentStatus.Success,
+                    Status = Enum.Parse<PaymentStatus>(data.GetValueOrDefault("status") ?? "Success"),
                 }
                 : CallbackVerificationResult.Invalid("Invalid signature.");
 
@@ -66,6 +66,18 @@ public class PaymentNotificationEndpointsTests
 
         status.ShouldBe(StatusCodes.Status204NoContent);
         handler.Handled.Single().OrderId.ShouldBe("DH-1");
+    }
+
+    [Theory]
+    [InlineData("Pending")]
+    [InlineData("Unknown")]
+    public async Task Acknowledges_a_non_final_result_and_leaves_the_order_open(string status)
+    {
+        var (code, handler) = await Send(
+            $$"""{"sig":"ok","orderId":"DH-1","amount":50000,"status":"{{status}}"}""", new PaymentOrder(50000, IsCompleted: false));
+
+        code.ShouldBe(StatusCodes.Status204NoContent);
+        handler.Handled.ShouldBeEmpty();
     }
 
     [Fact]
