@@ -85,7 +85,9 @@ A payment succeeded only when `vnp_ResponseCode` **and** `vnp_TransactionStatus`
 - Refund: `vnp_TransactionType` is `02` for a full refund and `03` for a partial one. `94` means a refund was already requested and is being processed. `99` does not prove that nothing was refunded, so it maps to `Unknown`.
 - `vnp_RequestId`: up to 32 characters, unique within a day.
 
-> On 2026-12-22 the sandbox answered **every** query with `99 Unexpected error`, even with a wrong signature. Query and refund follow the docs but have **not been confirmed against the live sandbox**.
+> The API answers HTTP 403 to requests **without a `User-Agent` header**, which `HttpClient` does not send by default.
+
+> On 2026-12-22 the sandbox answered **every** query with `99 Unexpected error`, even for a paid order and even with a wrong signature. Query and refund follow the docs but have **not been confirmed against the live sandbox**.
 
 ## Test vectors
 
