@@ -6,7 +6,7 @@
 
 Bộ thư viện .NET để tích hợp các cổng thanh toán Việt Nam qua một interface chung, giúp ứng dụng đổi hoặc thêm cổng mà không phải viết lại code nghiệp vụ.
 
-**Trạng thái:** đang phát triển giai đoạn đầu (`0.1.0-alpha`). Đã có MoMo; ZaloPay và VNPay đang lên kế hoạch. Chưa có package nào sẵn sàng cho production.
+**Trạng thái:** đang phát triển giai đoạn đầu (`0.1.0-alpha`). Đã có MoMo và VNPay; ZaloPay đang lên kế hoạch. Chưa có package nào sẵn sàng cho production.
 
 ## Các package
 
@@ -16,7 +16,7 @@ Bộ thư viện .NET để tích hợp các cổng thanh toán Việt Nam qua m
 | `VietPayments.Momo` | ✅ | MoMo API v2 (thanh toán một lần `captureWallet`) |
 | `VietPayments.AspNetCore` | ✅ | Đọc callback và endpoint IPN cho ASP.NET Core |
 | `VietPayments.ZaloPay` | Dự kiến | ZaloPay API v2 |
-| `VietPayments.VnPay` | Dự kiến | VNPay v2.1.0 |
+| `VietPayments.VnPay` | ✅ | VNPay PAY v2.1.0 (truy vấn và hoàn tiền chưa được xác nhận với sandbox thật) |
 
 Hỗ trợ `net8.0` và `net10.0`.
 
@@ -103,6 +103,26 @@ var refund = await momo.RefundAsync(new RefundRequest
 }, ct);
 ```
 
+## VNPay
+
+```bash
+dotnet user-secrets set "VietPayments:VnPay:TmnCode" "<tmn code>"
+dotnet user-secrets set "VietPayments:VnPay:HashSecret" "<hash secret>"
+```
+
+```csharp
+builder.Services.AddVnPay(o => builder.Configuration.GetSection("VietPayments:VnPay").Bind(o));
+app.MapPaymentNotification("/payments/vnpay/ipn", "vnpay");   // GET, trả lời bằng JSON RspCode
+```
+
+Phần code còn lại giống MoMo, trừ các điểm sau:
+
+- Bắt buộc có `CreatePaymentRequest.ClientIpAddress`. Tạo thanh toán chỉ là dựng một URL đã ký: nếu từ chối, VNPay báo lỗi ngay trên trang của họ.
+- IPN URL được đăng ký với VNPay, không gửi theo từng giao dịch, và phải dùng HTTPS.
+- Lưu `CreatePaymentResult.CreatedAt` cùng đơn hàng. Truyền lại giá trị này qua `QueryPaymentRequest.CreatedAt` hoặc `RefundRequest.PaymentCreatedAt`, và đặt thêm `RefundRequest.PaymentAmount` khi hoàn tiền.
+- Một số kết quả là `Unknown` vì khách đã bị trừ tiền nhưng VNPay nghi ngờ hoặc đã đảo giao dịch. Hãy kiểm tra thủ công. Endpoint IPN xác nhận các thông báo này nhưng không gọi handler của bạn.
+- Trước khi chạy thật, đối chiếu URL production trong [docs/gateways/vnpay.md](docs/gateways/vnpay.md) với URL VNPay gửi cho bạn.
+
 ## Lưu ý bảo mật
 
 - **Return URL không phải nguồn sự thật.** Redirect của trình duyệt sau khi thanh toán có thể bị giả mạo hoặc không bao giờ tới. Chỉ tin callback/IPN đã xác thực chữ ký, hoặc kết quả từ API truy vấn của cổng thanh toán.
@@ -112,14 +132,14 @@ var refund = await momo.RefundAsync(new RefundRequest
 
 ## Sample
 
-[`samples/VietPayments.Sample.Web`](samples/VietPayments.Sample.Web) chạy toàn bộ luồng MoMo với kho đơn hàng trong bộ nhớ. Đặt ba secret ở trên cho project này, trỏ `VietPayments:Momo:IpnUrl` tới một tunnel công khai dẫn về ứng dụng, rồi chạy:
+[`samples/VietPayments.Sample.Web`](samples/VietPayments.Sample.Web) chạy toàn bộ luồng với kho đơn hàng trong bộ nhớ, cho từng cổng đã có thông tin xác thực. Đặt các secret ở trên cho project này và mở một tunnel công khai dẫn về ứng dụng. Với MoMo, trỏ `VietPayments:Momo:IpnUrl` tới tunnel; với VNPay, đăng ký IPN URL của tunnel với họ. Sau đó chạy:
 
 ```bash
 dotnet run --project samples/VietPayments.Sample.Web
 ```
 
 ```bash
-curl -X POST http://localhost:5000/orders -H "Content-Type: application/json" -d '{"amount":50000}'
+curl -X POST http://localhost:5000/orders -H "Content-Type: application/json" -d '{"amount":50000,"gateway":"vnpay"}'   # hoặc "momo"
 ```
 
 ## Build và test
@@ -129,7 +149,7 @@ dotnet build
 dotnet test --filter-not-trait "Category=Integration"
 ```
 
-Integration test gọi sandbox MoMo và tự bỏ qua nếu chưa đặt `VIETPAYMENTS_MOMO_PARTNER_CODE`, `VIETPAYMENTS_MOMO_ACCESS_KEY` và `VIETPAYMENTS_MOMO_SECRET_KEY`:
+Integration test gọi sandbox của các cổng. Test tự bỏ qua nếu chưa đặt `VIETPAYMENTS_MOMO_PARTNER_CODE`, `VIETPAYMENTS_MOMO_ACCESS_KEY` và `VIETPAYMENTS_MOMO_SECRET_KEY` (MoMo) hoặc `VIETPAYMENTS_VNPAY_TMN_CODE` và `VIETPAYMENTS_VNPAY_HASH_SECRET` (VNPay):
 
 ```bash
 dotnet test --filter-trait "Category=Integration"

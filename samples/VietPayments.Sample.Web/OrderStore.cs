@@ -4,7 +4,7 @@ using VietPayments.AspNetCore;
 
 namespace VietPayments.Sample.Web;
 
-internal sealed record Order(string Id, long Amount, PaymentStatus Status, string? TransactionId)
+internal sealed record Order(string Id, long Amount, PaymentStatus Status, string? TransactionId, DateTimeOffset? PaymentCreatedAt)
 {
     public bool IsCompleted => Status != PaymentStatus.Pending;
 }
@@ -16,9 +16,17 @@ internal sealed class OrderStore : IPaymentNotificationHandler
 
     public Order Create(long amount)
     {
-        var order = new Order($"DH{Guid.NewGuid():N}", amount, PaymentStatus.Pending, null);
+        var order = new Order($"DH{Guid.NewGuid():N}", amount, PaymentStatus.Pending, null, null);
         _orders[order.Id] = order;
         return order;
+    }
+
+    // Conditional like the update below, so it cannot undo an IPN that arrived first.
+    public void SetPaymentCreatedAt(string id, DateTimeOffset? createdAt)
+    {
+        while (_orders.TryGetValue(id, out var current) && !_orders.TryUpdate(id, current with { PaymentCreatedAt = createdAt }, current))
+        {
+        }
     }
 
     public Order? Get(string id) => _orders.GetValueOrDefault(id);
@@ -30,9 +38,9 @@ internal sealed class OrderStore : IPaymentNotificationHandler
     {
         // Update only if the order is still open, so two copies of the same IPN cannot both apply.
         // A database would do this in one conditional UPDATE ... WHERE status = 'Pending'.
-        if (_orders.TryGetValue(notification.OrderId!, out var current) && !current.IsCompleted)
+        while (_orders.TryGetValue(notification.OrderId!, out var current) && !current.IsCompleted
+            && !_orders.TryUpdate(current.Id, current with { Status = notification.Status, TransactionId = notification.TransactionId }, current))
         {
-            _orders.TryUpdate(current.Id, current with { Status = notification.Status, TransactionId = notification.TransactionId }, current);
         }
 
         return Task.CompletedTask;
