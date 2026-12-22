@@ -36,13 +36,28 @@ internal sealed class OrderStore : IPaymentNotificationHandler
 
     public Task HandleAsync(string gateway, CallbackVerificationResult notification, CancellationToken ct)
     {
-        // Update only if the order is still open, so two copies of the same IPN cannot both apply.
+        Complete(notification.OrderId!, notification.Status, notification.TransactionId);
+        return Task.CompletedTask;
+    }
+
+    // For results from the query API, when no IPN arrived. A success must report the order's amount.
+    public void ApplyQuery(PaymentStatusResult result)
+    {
+        var isFinal = result.Status is PaymentStatus.Success or PaymentStatus.Failed or PaymentStatus.Cancelled;
+        if (isFinal && Get(result.OrderId) is { } order
+            && (result.Amount == order.Amount || (result.Amount is null && result.Status != PaymentStatus.Success)))
+        {
+            Complete(order.Id, result.Status, result.TransactionId);
+        }
+    }
+
+    private void Complete(string id, PaymentStatus status, string? transactionId)
+    {
+        // Update only if the order is still open, so two copies of the same result cannot both apply.
         // A database would do this in one conditional UPDATE ... WHERE status = 'Pending'.
-        while (_orders.TryGetValue(notification.OrderId!, out var current) && !current.IsCompleted
-            && !_orders.TryUpdate(current.Id, current with { Status = notification.Status, TransactionId = notification.TransactionId }, current))
+        while (_orders.TryGetValue(id, out var current) && !current.IsCompleted
+            && !_orders.TryUpdate(current.Id, current with { Status = status, TransactionId = transactionId }, current))
         {
         }
-
-        return Task.CompletedTask;
     }
 }

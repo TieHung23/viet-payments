@@ -128,6 +128,7 @@ The rest of the code is the same as for MoMo, with these differences:
 - **The return URL is not a source of truth.** The browser redirect after payment can be forged or never arrive. Only trust a callback/IPN whose signature has been verified, or the result of the gateway's query API.
 - Always re-check the **amount** and **order id** of a callback against your own database. `MapPaymentNotification` does this through your `IPaymentNotificationHandler`.
 - Callbacks/IPNs can be delivered more than once. Handle them idempotently: if an order is already paid, acknowledge and do not update it again.
+- An IPN may never arrive (MoMo sent none for a cancelled payment in our sandbox test). Query orders that stay pending, both when the customer returns and on a schedule.
 - Never commit gateway credentials. Use `dotnet user-secrets` or environment variables.
 
 ## Sample
