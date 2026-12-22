@@ -6,7 +6,7 @@
 
 .NET libraries for integrating Vietnamese payment gateways behind one shared interface, so an application can switch or add gateways without rewriting its business code.
 
-**Status:** early development (`0.1.0-alpha`). MoMo is implemented; ZaloPay and VNPay are planned. No package is ready for production yet.
+**Status:** early development (`0.1.0-alpha`). MoMo and VNPay are implemented; ZaloPay is planned. No package is ready for production yet.
 
 ## Packages
 
@@ -16,7 +16,7 @@
 | `VietPayments.Momo` | ✅ | MoMo API v2 (one-time `captureWallet` payments) |
 | `VietPayments.AspNetCore` | ✅ | Callback reader and IPN endpoint for ASP.NET Core |
 | `VietPayments.ZaloPay` | Planned | ZaloPay API v2 |
-| `VietPayments.VnPay` | Planned | VNPay v2.1.0 |
+| `VietPayments.VnPay` | ✅ | VNPay PAY v2.1.0 (query and refund not yet confirmed against the live sandbox) |
 
 Targets `net8.0` and `net10.0`.
 
@@ -103,6 +103,26 @@ var refund = await momo.RefundAsync(new RefundRequest
 }, ct);
 ```
 
+## VNPay
+
+```bash
+dotnet user-secrets set "VietPayments:VnPay:TmnCode" "<tmn code>"
+dotnet user-secrets set "VietPayments:VnPay:HashSecret" "<hash secret>"
+```
+
+```csharp
+builder.Services.AddVnPay(o => builder.Configuration.GetSection("VietPayments:VnPay").Bind(o));
+app.MapPaymentNotification("/payments/vnpay/ipn", "vnpay");   // GET, answers with RspCode JSON
+```
+
+The rest of the code is the same as for MoMo, with these differences:
+
+- `CreatePaymentRequest.ClientIpAddress` is required. Creating a payment only builds a signed URL: VNPay reports a rejected request on its own page.
+- The IPN URL is registered with VNPay, not sent with each payment. It must use HTTPS.
+- Store `CreatePaymentResult.CreatedAt` with the order. Pass it back as `QueryPaymentRequest.CreatedAt` or `RefundRequest.PaymentCreatedAt`, and set `RefundRequest.PaymentAmount` when refunding.
+- Some results are `Unknown` because the customer was charged but VNPay flagged or reversed the payment. Check those by hand. The IPN endpoint acknowledges them without calling your handler.
+- Before going live, compare the production URLs in [docs/gateways/vnpay.md](docs/gateways/vnpay.md) with the ones VNPay sends you.
+
 ## Security notes
 
 - **The return URL is not a source of truth.** The browser redirect after payment can be forged or never arrive. Only trust a callback/IPN whose signature has been verified, or the result of the gateway's query API.
@@ -112,14 +132,14 @@ var refund = await momo.RefundAsync(new RefundRequest
 
 ## Sample
 
-[`samples/VietPayments.Sample.Web`](samples/VietPayments.Sample.Web) runs the whole MoMo flow with an in-memory order store. Set the three secrets above for that project, point `VietPayments:Momo:IpnUrl` at a public tunnel to the app, then:
+[`samples/VietPayments.Sample.Web`](samples/VietPayments.Sample.Web) runs the whole flow with an in-memory order store, for each gateway that has credentials. Set the secrets above for that project and open a public tunnel to the app. Point `VietPayments:Momo:IpnUrl` at the tunnel for MoMo, or register the tunnel's IPN URL with VNPay, then:
 
 ```bash
 dotnet run --project samples/VietPayments.Sample.Web
 ```
 
 ```bash
-curl -X POST http://localhost:5000/orders -H "Content-Type: application/json" -d '{"amount":50000}'
+curl -X POST http://localhost:5000/orders -H "Content-Type: application/json" -d '{"amount":50000,"gateway":"vnpay"}'   # or "momo"
 ```
 
 ## Build and test
@@ -129,7 +149,7 @@ dotnet build
 dotnet test --filter-not-trait "Category=Integration"
 ```
 
-Integration tests call the MoMo sandbox and skip themselves unless `VIETPAYMENTS_MOMO_PARTNER_CODE`, `VIETPAYMENTS_MOMO_ACCESS_KEY` and `VIETPAYMENTS_MOMO_SECRET_KEY` are set:
+Integration tests call the sandboxes. They skip themselves unless `VIETPAYMENTS_MOMO_PARTNER_CODE`, `VIETPAYMENTS_MOMO_ACCESS_KEY` and `VIETPAYMENTS_MOMO_SECRET_KEY` (MoMo) or `VIETPAYMENTS_VNPAY_TMN_CODE` and `VIETPAYMENTS_VNPAY_HASH_SECRET` (VNPay) are set:
 
 ```bash
 dotnet test --filter-trait "Category=Integration"
