@@ -26,6 +26,8 @@ public static class VnPayServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<VnPayOptions>, VnPayOptionsValidator>());
         services.TryAddSingleton(TimeProvider.System);
         services.AddTransient<IPaymentGateway>(sp => sp.GetRequiredService<IVnPayClient>());
-        return services.AddHttpClient<IVnPayClient, VnPayClient>();
+
+        // VNPay answers 403 to requests without a User-Agent, which HttpClient does not send by default.
+        return services.AddHttpClient<IVnPayClient, VnPayClient>(http => http.DefaultRequestHeaders.UserAgent.ParseAdd("dotnet-httpclient"));
     }
 }
