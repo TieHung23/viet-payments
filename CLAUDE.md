@@ -148,7 +148,7 @@ public interface IPaymentGateway
 - Branch off `main` by change type: `feat/…`, `fix/…`, `test/…`, `docs/…`, `chore/…`, `ci/…`, `build/…` (for example `feat/momo-create-payment`).
 - **Small commits, one logical change per commit.** Do not mix several features or several kinds of change (code + CI + docs) in one commit. A PR also holds a single feature.
 - Commit messages and PR titles follow Conventional Commits (`feat(momo): ...`, `fix(vnpay): ...`, `test(zalopay): ...`, `ci: ...`).
-- PRs into `main` run **CI** (`.github/workflows/ci.yml`): build, unit tests (Integration excluded), `dotnet format --verify-no-changes`. Merge only when CI is green. Use **squash merge**.
+- PRs into `main` run **CI** (`.github/workflows/ci.yml`): the `build` job runs build, unit tests (Integration excluded) and `dotnet format --verify-no-changes`; the `sandbox` job runs the integration tests with the `VIETPAYMENTS_*` GitHub secrets (sandbox keys only, never production). Merge only when CI is green. Use **squash merge**.
 - **Claude merges its own PRs**: after opening a PR, Claude always waits for CI to finish and, when it is green, squash-merges it, deletes the branch and syncs local `main`, without asking. Claude never merges a red PR: it fixes the failure on the same branch and waits again.
 - Merging into `main` runs **CD** (`.github/workflows/cd.yml`): build, test, pack, push to NuGet with `--skip-duplicate`.
 - **Releasing a new version**: in the PR, bump `<Version>` in `Directory.Build.props` (SemVer, prereleases as `0.x.y-alpha.n`) and update `CHANGELOG.md`. Without a version bump, CD publishes nothing new.
