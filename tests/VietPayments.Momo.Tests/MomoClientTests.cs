@@ -143,7 +143,7 @@ public class MomoClientTests
                             {"orderId":"RF-2","amount":30000,"resultCode":0,"transId":2}]}
             """);
 
-        var result = await Client(handler).QueryAsync("DH-001", TestContext.Current.CancellationToken);
+        var result = await Client(handler).QueryAsync(new QueryPaymentRequest { OrderId = "DH-001" }, TestContext.Current.CancellationToken);
 
         handler.Request!.RequestUri.ShouldBe(new Uri("https://test-payment.momo.vn/v2/gateway/api/query"));
         var sent = JsonSerializer.Deserialize(handler.RequestBody!, MomoJsonContext.Default.MomoQueryRequest)!;
@@ -160,7 +160,7 @@ public class MomoClientTests
             {"amount":50000,"transId":1,"resultCode":0,"refundTrans":[{"amount":20000,"resultCode":0}]}
             """);
 
-        (await Client(handler).QueryAsync("DH-001", TestContext.Current.CancellationToken)).Status.ShouldBe(PaymentStatus.Success);
+        (await Client(handler).QueryAsync(new QueryPaymentRequest { OrderId = "DH-001" }, TestContext.Current.CancellationToken)).Status.ShouldBe(PaymentStatus.Success);
     }
 
     [Fact]

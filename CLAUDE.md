@@ -81,7 +81,7 @@ public interface IPaymentGateway
 {
     string Name { get; }  // "momo", "zalopay", "vnpay"
     Task<CreatePaymentResult> CreatePaymentAsync(CreatePaymentRequest request, CancellationToken ct = default);
-    Task<PaymentStatusResult> QueryAsync(string orderId, CancellationToken ct = default);
+    Task<PaymentStatusResult> QueryAsync(QueryPaymentRequest request, CancellationToken ct = default);
     Task<RefundResult> RefundAsync(RefundRequest request, CancellationToken ct = default);
     CallbackVerificationResult VerifyCallback(IReadOnlyDictionary<string, string> data);
 }

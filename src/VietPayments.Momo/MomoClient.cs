@@ -66,14 +66,15 @@ internal sealed class MomoClient : IMomoClient
         };
     }
 
-    public async Task<PaymentStatusResult> QueryAsync(string orderId, CancellationToken ct = default)
+    public async Task<PaymentStatusResult> QueryAsync(QueryPaymentRequest request, CancellationToken ct = default)
     {
-        ArgumentException.ThrowIfNullOrEmpty(orderId);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentException.ThrowIfNullOrEmpty(request.OrderId);
         var body = new MomoQueryRequest
         {
             PartnerCode = _options.PartnerCode,
             RequestId = NewRequestId(),
-            OrderId = orderId,
+            OrderId = request.OrderId,
             Lang = _options.Lang,
         };
         body = body with { Signature = MomoSignature.Sign(_options.SecretKey, MomoSignature.QueryRaw(_options.AccessKey, body)) };
@@ -91,7 +92,7 @@ internal sealed class MomoClient : IMomoClient
 
         return new PaymentStatusResult
         {
-            OrderId = orderId,
+            OrderId = request.OrderId,
             Status = status,
             Amount = response.Amount > 0 ? response.Amount : null,
             TransactionId = TransactionId(response.TransId),

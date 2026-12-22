@@ -92,7 +92,7 @@ The endpoint verifies the signature first, rejects unknown orders and amounts th
 ```csharp
 // The customer's redirect is NOT proof of payment. Verify it, then ask MoMo:
 var redirect = momo.VerifyCallback(PaymentCallbackReader.ReadQuery(request));
-var status = await momo.QueryAsync(redirect.OrderId!, ct);   // Pending, Success, Failed, Cancelled, Refunded
+var status = await momo.QueryAsync(new QueryPaymentRequest { OrderId = redirect.OrderId! }, ct);   // Pending, Success, Failed, Cancelled, Refunded
 
 var refund = await momo.RefundAsync(new RefundRequest
 {

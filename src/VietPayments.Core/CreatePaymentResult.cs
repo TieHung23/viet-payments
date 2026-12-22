@@ -24,6 +24,12 @@ public sealed record CreatePaymentResult
     /// <summary>A link that opens the gateway's mobile app directly, when the gateway provides it.</summary>
     public string? DeepLink { get; init; }
 
+    /// <summary>
+    /// The creation time sent to the gateway, when the gateway needs it again to query or refund (for example VNPay).
+    /// Store it with the order.
+    /// </summary>
+    public DateTimeOffset? CreatedAt { get; init; }
+
     /// <summary>The gateway's original result code.</summary>
     public string? ProviderCode { get; init; }
 
