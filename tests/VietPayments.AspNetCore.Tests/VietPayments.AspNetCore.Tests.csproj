@@ -5,6 +5,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\docs\example\PaymentService.cs;..\..\docs\example\InMemoryOrderStore.cs" LinkBase="Example" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\VietPayments.AspNetCore\VietPayments.AspNetCore.csproj" />
   </ItemGroup>
 
