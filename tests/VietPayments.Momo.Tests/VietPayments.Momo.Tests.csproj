@@ -4,4 +4,8 @@
     <ProjectReference Include="..\..\src\VietPayments.Momo\VietPayments.Momo.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\FakeHttpHandler.cs" />
+  </ItemGroup>
+
 </Project>
