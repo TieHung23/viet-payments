@@ -6,9 +6,9 @@ namespace VietPayments.AspNetCore.Tests;
 public class PaymentNotificationEndpointsTests
 {
     // Accepts a notification when "sig" is "ok"; stands in for a real gateway's signature check.
-    private sealed class FakeGateway : IPaymentGateway
+    private sealed class FakeGateway(string name) : IPaymentGateway
     {
-        public string Name => "fake";
+        public string Name => name;
 
         public CallbackVerificationResult VerifyCallback(IReadOnlyDictionary<string, string> data) =>
             data.GetValueOrDefault("sig") == "ok"
@@ -47,7 +47,7 @@ public class PaymentNotificationEndpointsTests
         var handler = new FakeHandler(order);
         var services = new ServiceCollection()
             .AddLogging()
-            .AddSingleton<IPaymentGateway, FakeGateway>()
+            .AddSingleton<IPaymentGateway>(new FakeGateway("fake"))
             .AddSingleton<IPaymentNotificationHandler>(handler)
             .BuildServiceProvider();
         var context = TestHttp.Post(body, services);
@@ -121,4 +121,56 @@ public class PaymentNotificationEndpointsTests
     [Fact]
     public async Task Fails_loudly_when_the_gateway_is_not_registered() =>
         await Should.ThrowAsync<InvalidOperationException>(() => Send(Valid, new PaymentOrder(50000, false), gateway: "momo"));
+
+    private static async Task<(string Reply, FakeHandler Handler)> SendVnPay(string query, PaymentOrder? order, bool registered = true)
+    {
+        var handler = new FakeHandler(order);
+        var services = new ServiceCollection().AddLogging().AddSingleton<IPaymentNotificationHandler>(handler);
+        if (registered)
+        {
+            services.AddSingleton<IPaymentGateway>(new FakeGateway("vnpay"));
+        }
+
+        var context = new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
+        context.Request.QueryString = new QueryString(query);
+        using var body = new MemoryStream();
+        context.Response.Body = body;
+
+        await PaymentNotificationEndpoints.HandleVnPayAsync(context);
+
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+        context.Response.ContentType.ShouldBe("application/json");
+        return (System.Text.Encoding.UTF8.GetString(body.ToArray()), handler);
+    }
+
+    [Theory]
+    [InlineData("?sig=ok&orderId=DH-1&amount=50000", false, "00", 1)]
+    [InlineData("?sig=ok&orderId=DH-1&amount=50000", true, "02", 0)]
+    [InlineData("?sig=ok&orderId=DH-404&amount=50000", false, "01", 0)]
+    [InlineData("?sig=ok&orderId=DH-1&amount=10000", false, "04", 0)]
+    [InlineData("?sig=forged&orderId=DH-1&amount=50000", false, "97", 0)]
+    [InlineData("", false, "97", 0)]
+    public async Task Answers_vnpay_with_its_reply_codes(string query, bool completed, string code, int handled)
+    {
+        var (reply, handler) = await SendVnPay(query, new PaymentOrder(50000, completed));
+
+        System.Text.Json.JsonDocument.Parse(reply).RootElement.GetProperty("RspCode").GetString().ShouldBe(code);
+        handler.Handled.Count.ShouldBe(handled);
+    }
+
+    [Fact]
+    public async Task Asks_vnpay_to_retry_when_handling_fails() =>
+        (await SendVnPay("?sig=ok&orderId=DH-1&amount=50000", new PaymentOrder(50000, false), registered: false)).Reply.ShouldContain("\"99\"");
+
+    [Theory]
+    [InlineData("vnpay", "GET")]
+    [InlineData("momo", "POST")]
+    public async Task Maps_the_method_each_gateway_uses(string gateway, string method)
+    {
+        await using var app = Microsoft.AspNetCore.Builder.WebApplication.CreateBuilder().Build();
+        app.MapPaymentNotification("/ipn", gateway);
+
+        ((Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)app).DataSources.SelectMany(d => d.Endpoints).Single()
+            .Metadata.GetMetadata<Microsoft.AspNetCore.Routing.IHttpMethodMetadata>()!.HttpMethods.ShouldBe([method]);
+    }
 }
