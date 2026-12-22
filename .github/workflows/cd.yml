@@ -14,8 +14,11 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    # Must match the trusted publishing policy on nuget.org, as must this file's name.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
 
@@ -35,7 +38,15 @@ jobs:
           name: nupkg
           path: artifacts/*.nupkg
 
-      # Skipped until the NUGET_API_KEY secret is set. --skip-duplicate: nothing is republished unless the version was bumped.
+      # Trusted publishing: exchanges the GitHub OIDC token for a short-lived API key.
+      - name: NuGet login
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: hung_2301
+
+      # --skip-duplicate: nothing is republished unless the version was bumped.
       - name: Push to NuGet
-        if: env.NUGET_API_KEY != ''
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
         run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

@@ -152,7 +152,7 @@ public interface IPaymentGateway
 - **Claude merges its own PRs**: after opening a PR, Claude always waits for CI to finish and, when it is green, squash-merges it, deletes the branch and syncs local `main`, without asking. Claude never merges a red PR: it fixes the failure on the same branch and waits again.
 - Merging into `main` runs **CD** (`.github/workflows/cd.yml`): build, test, pack, push to NuGet with `--skip-duplicate`.
 - **Releasing a new version**: in the PR, bump `<Version>` in `Directory.Build.props` (SemVer, prereleases as `0.x.y-alpha.n`) and update `CHANGELOG.md`. Without a version bump, CD publishes nothing new.
-- The NuGet API key lives only in the GitHub secret `NUGET_API_KEY`. Without the secret, CD skips the push step.
+- CD authenticates with NuGet **Trusted Publishing** (OIDC); there is no stored API key. The policy on nuget.org is tied to this repository, `cd.yml` and the `production` environment, so renaming any of them breaks publishing.
 - The repository is **private** during development; make it public only when the owner asks.
 
 ## Working with Claude
