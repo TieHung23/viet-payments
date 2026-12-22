@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- The code shown on the GitHub Pages tutorial and installed by the agent skill. Built here so CI keeps it compiling. -->
+  <PropertyGroup>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- The solutions need Entity Framework Core, which this repository does not depend on. -->
+  <ItemGroup>
+    <Compile Remove="solutions\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VietPayments.AspNetCore\VietPayments.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\src\VietPayments.Momo\VietPayments.Momo.csproj" />
+    <ProjectReference Include="..\..\src\VietPayments.VnPay\VietPayments.VnPay.csproj" />
+  </ItemGroup>
+
+</Project>

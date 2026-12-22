@@ -33,6 +33,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VietPayments.Sample.Web", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VietPayments.AspNetCore.Tests", "tests\VietPayments.AspNetCore.Tests\VietPayments.AspNetCore.Tests.csproj", "{6753E18A-FB7D-43CC-AFA6-7041501CF7E1}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{208BA388-4CEE-2CBF-559C-5607C099C1F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VietPayments.Example", "docs\example\VietPayments.Example.csproj", "{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -187,6 +191,18 @@ Global
 		{6753E18A-FB7D-43CC-AFA6-7041501CF7E1}.Release|x64.Build.0 = Release|Any CPU
 		{6753E18A-FB7D-43CC-AFA6-7041501CF7E1}.Release|x86.ActiveCfg = Release|Any CPU
 		{6753E18A-FB7D-43CC-AFA6-7041501CF7E1}.Release|x86.Build.0 = Release|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Debug|x64.Build.0 = Debug|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Debug|x86.Build.0 = Debug|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Release|x64.ActiveCfg = Release|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Release|x64.Build.0 = Release|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Release|x86.ActiveCfg = Release|Any CPU
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -204,5 +220,6 @@ Global
 		{9881F594-7B84-4661-9A53-7B0F6F7341C6} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{B49CF58A-0E51-402A-8653-9E3E2EE3A254} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
 		{6753E18A-FB7D-43CC-AFA6-7041501CF7E1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{1EC4B28F-7D24-4B88-8EAF-94A05E1DF286} = {208BA388-4CEE-2CBF-559C-5607C099C1F8}
 	EndGlobalSection
 EndGlobal
