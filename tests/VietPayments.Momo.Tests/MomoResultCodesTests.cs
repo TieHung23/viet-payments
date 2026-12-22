@@ -20,7 +20,12 @@ public class MomoResultCodesTests
     [InlineData(0, PaymentStatus.Success)]
     [InlineData(7002, PaymentStatus.Pending)]
     [InlineData(1081, PaymentStatus.Failed)]
-    [InlineData(null, PaymentStatus.Failed)]
+    [InlineData(22, PaymentStatus.Failed)]
+    [InlineData(40, PaymentStatus.Unknown)]
+    [InlineData(41, PaymentStatus.Unknown)]
+    [InlineData(43, PaymentStatus.Unknown)]
+    [InlineData(99, PaymentStatus.Unknown)]
+    [InlineData(null, PaymentStatus.Unknown)]
     public void Maps_refund_codes(int? code, PaymentStatus expected) =>
         MomoResultCodes.ToRefundStatus(code).ShouldBe(expected);
 }
