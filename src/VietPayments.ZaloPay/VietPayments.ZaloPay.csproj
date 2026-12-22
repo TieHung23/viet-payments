@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <!-- Empty until the ZaloPay gateway is implemented; remove to publish it. -->
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\VietPayments.Core\VietPayments.Core.csproj" />
   </ItemGroup>
