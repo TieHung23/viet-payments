@@ -8,6 +8,8 @@
 
 **Status:** early development (`0.1.0-alpha`). MoMo and VNPay are implemented; ZaloPay is planned. No package is ready for production yet.
 
+**[Tutorial and AI agent prompt](https://tiehung23.github.io/viet-payments/)**: paste one prompt into your coding agent, or build it step by step.
+
 ## Packages
 
 | Package | Status | Description |

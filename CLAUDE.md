@@ -30,6 +30,9 @@ Directory.Build.props          # shared settings: TFMs, nullable, warnings, vers
 Directory.Packages.props       # Central Package Management
 global.json                    # enables Microsoft.Testing.Platform for dotnet test
 docs/gateways/                 # per-gateway spec notes (endpoints, signatures, sources)
+docs/index.html                # GitHub Pages site: agent prompt, tutorial, practice
+docs/skills/vietpayments/      # the skill AI agents download from the site
+docs/example/                  # code the site shows and the skill installs; built and tested by CI
 src/
   Directory.Build.props        # library-only settings: AOT, XML docs, package metadata
   VietPayments.Core/           # abstractions, shared models, signing/comparison helpers, errors

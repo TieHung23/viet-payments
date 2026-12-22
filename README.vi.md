@@ -8,6 +8,8 @@ Bộ thư viện .NET để tích hợp các cổng thanh toán Việt Nam qua m
 
 **Trạng thái:** đang phát triển giai đoạn đầu (`0.1.0-alpha`). Đã có MoMo và VNPay; ZaloPay đang lên kế hoạch. Chưa có package nào sẵn sàng cho production.
 
+**[Hướng dẫn và prompt cho AI agent](https://tiehung23.github.io/viet-payments/)** (tiếng Anh): dán một prompt vào coding agent của bạn, hoặc tự làm theo từng bước.
+
 ## Các package
 
 | Package | Trạng thái | Mô tả |
