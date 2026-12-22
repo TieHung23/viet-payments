@@ -72,8 +72,17 @@ app.MapGet("/payments/{name}/return", async (string name, HttpRequest request, I
         return Results.NotFound();
     }
 
-    var status = await gateway.QueryAsync(new QueryPaymentRequest { OrderId = order.Id, CreatedAt = order.PaymentCreatedAt }, ct);
-    return Results.Ok(new { GatewayStatus = status.Status.ToString(), status.ProviderCode, status.ProviderMessage, Order = orders.Get(order.Id) });
+    try
+    {
+        var status = await gateway.QueryAsync(new QueryPaymentRequest { OrderId = order.Id, CreatedAt = order.PaymentCreatedAt }, ct);
+        return Results.Ok(new { GatewayStatus = status.Status.ToString(), status.ProviderCode, status.ProviderMessage, Order = orders.Get(order.Id) });
+    }
+    catch (PaymentGatewayException ex)
+    {
+        // The customer may already have paid: show what the IPN recorded instead of an error page.
+        app.Logger.LogWarning(ex, "Could not query order {OrderId}", order.Id);
+        return Results.Ok(new { GatewayStatus = nameof(PaymentStatus.Unknown), ProviderCode = ex.ProviderCode, ProviderMessage = (string?)null, Order = orders.Get(order.Id) });
+    }
 });
 
 // 3. The gateway calls these server to server. The library verifies the signature, then OrderStore checks order id and amount.
