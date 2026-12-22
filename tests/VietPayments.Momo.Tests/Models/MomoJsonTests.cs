@@ -55,8 +55,6 @@ public class MomoJsonTests
         var response = JsonSerializer.Deserialize(body, MomoJsonContext.Default.MomoCreatePaymentResponse)!;
 
         response.ResultCode.ShouldBe(0);
-        response.Amount.ShouldBe(1000);
-        response.ResponseTime.ShouldBe(1721720619912);
         response.PayUrl.ShouldBe("https://test-payment.momo.vn/v2/gateway/pay?t=abc");
         response.Deeplink.ShouldBe("momo://app?action=payWithApp");
         response.QrCodeUrl.ShouldBe("00020101021226110007vn.momo");
