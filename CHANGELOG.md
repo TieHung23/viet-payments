@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MoMo: `MomoOptions` with startup validation, and `IMomoClient` implementing `IPaymentGateway` (create, query, refund, callback verification).
 - MoMo: `services.AddMomo(...)` registers a typed HTTP client, resolvable as `IMomoClient` or `IPaymentGateway`, with options validated at startup.
 - AspNetCore: `PaymentCallbackReader` and `MapPaymentNotification`, an IPN endpoint that verifies the signature, checks order id and amount through `IPaymentNotificationHandler`, and skips orders that are already completed.
+- VNPay: `AddVnPay(...)` and `IVnPayClient` for PAY v2.1.0: signed payment URL, callback verification, query and refund. The sandbox query API was failing when this was written, so query and refund are only covered by unit tests.
 
 ### Changed
 - Core: `IPaymentGateway.QueryAsync` takes a `QueryPaymentRequest` instead of an order id, so gateways that also need the creation time (VNPay) fit the shared interface.
