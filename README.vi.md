@@ -128,6 +128,7 @@ Phần code còn lại giống MoMo, trừ các điểm sau:
 - **Return URL không phải nguồn sự thật.** Redirect của trình duyệt sau khi thanh toán có thể bị giả mạo hoặc không bao giờ tới. Chỉ tin callback/IPN đã xác thực chữ ký, hoặc kết quả từ API truy vấn của cổng thanh toán.
 - Luôn đối chiếu **số tiền** và **mã đơn** trong callback với dữ liệu trong database của bạn. `MapPaymentNotification` làm việc này thông qua `IPaymentNotificationHandler` của bạn.
 - Callback/IPN có thể được gửi nhiều lần. Hãy xử lý idempotent: đơn đã thanh toán thì xác nhận lại, không cập nhật lần nữa.
+- IPN có thể không bao giờ tới (khi thử trên sandbox, MoMo không gửi IPN cho giao dịch bị hủy). Hãy truy vấn các đơn còn chờ, cả khi khách quay lại lẫn theo lịch định kỳ.
 - Không commit thông tin xác thực của cổng thanh toán. Dùng `dotnet user-secrets` hoặc biến môi trường.
 
 ## Sample
