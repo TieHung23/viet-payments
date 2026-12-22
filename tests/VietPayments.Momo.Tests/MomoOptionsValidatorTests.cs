@@ -26,11 +26,23 @@ public class MomoOptionsValidatorTests
     }
 
     [Fact]
+    public void Accepts_an_app_link_only_for_the_redirect()
+    {
+        var options = Valid();
+        options.RedirectUrl = new Uri("myshop://return");
+        new MomoOptionsValidator().Validate(null, options).Succeeded.ShouldBeTrue();
+
+        options.IpnUrl = new Uri("myshop://ipn");
+        new MomoOptionsValidator().Validate(null, options).Failures!.ShouldBe(["MoMo IpnUrl must be an absolute http(s) URL."]);
+    }
+
+    [Fact]
     public void Rejects_missing_keys_and_relative_url()
     {
         var options = Valid();
         options.SecretKey = "";
         options.AccessKey = " ";
+        options.RedirectUrl = new Uri("/return", UriKind.Relative);
         options.IpnUrl = new Uri("/ipn", UriKind.Relative);
 
         var result = new MomoOptionsValidator().Validate(null, options);
@@ -40,6 +52,7 @@ public class MomoOptionsValidatorTests
         [
             "MoMo AccessKey is required.",
             "MoMo SecretKey is required.",
+            "MoMo RedirectUrl must be an absolute URL or app link.",
             "MoMo IpnUrl must be an absolute http(s) URL.",
         ]);
     }
