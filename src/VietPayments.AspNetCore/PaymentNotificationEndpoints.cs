@@ -120,7 +120,9 @@ public static class PaymentNotificationEndpoints
             await handler.HandleAsync(gatewayName, notification, ct).ConfigureAwait(false);
         }
 
-        logger.LogInformation(
+        // Unknown can mean the customer was charged: warn, because the gateway stops retrying and the handler is not called.
+        logger.Log(
+            notification.Status == PaymentStatus.Unknown ? LogLevel.Warning : LogLevel.Information,
             "{Gateway} notification for order {OrderId}: {Status} ({ProviderCode}), already completed: {AlreadyCompleted}",
             gatewayName, notification.OrderId, notification.Status, notification.ProviderCode, order.IsCompleted);
         return order.IsCompleted ? Outcome.AlreadyCompleted : Outcome.Handled;

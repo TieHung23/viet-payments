@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace VietPayments.AspNetCore.Tests;
 
@@ -42,11 +43,28 @@ public class PaymentNotificationEndpointsTests
         }
     }
 
-    private static async Task<(int Status, FakeHandler Handler)> Send(string body, PaymentOrder? order, string gateway = "fake")
+    private sealed class LogLevels : List<LogLevel>, ILoggerProvider, ILogger
+    {
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Add(logLevel);
+
+        public void Dispose()
+        {
+        }
+    }
+
+    private static async Task<(int Status, FakeHandler Handler)> Send(
+        string body, PaymentOrder? order, string gateway = "fake", LogLevels? logs = null)
     {
         var handler = new FakeHandler(order);
         var services = new ServiceCollection()
-            .AddLogging()
+            .AddLogging(b => b.AddProvider(logs ?? []))
             .AddSingleton<IPaymentGateway>(new FakeGateway("fake"))
             .AddSingleton<IPaymentNotificationHandler>(handler)
             .BuildServiceProvider();
@@ -78,6 +96,18 @@ public class PaymentNotificationEndpointsTests
 
         code.ShouldBe(StatusCodes.Status204NoContent);
         handler.Handled.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Unknown", LogLevel.Warning)]
+    [InlineData("Success", LogLevel.Information)]
+    public async Task Warns_about_a_result_a_person_must_check(string status, LogLevel expected)
+    {
+        LogLevels logs = [];
+
+        await Send($$"""{"sig":"ok","orderId":"DH-1","amount":50000,"status":"{{status}}"}""", new PaymentOrder(50000, false), logs: logs);
+
+        logs.ShouldBe([expected]);
     }
 
     [Fact]
