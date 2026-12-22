@@ -27,3 +27,25 @@ jobs:
       - run: dotnet build -c Release --no-restore
       - run: dotnet test -c Release --no-build --filter-not-trait "Category=Integration"
       - run: dotnet format --verify-no-changes --no-restore
+
+  # Calls the real MoMo and VNPay sandboxes. Tests skip themselves when their secrets are missing (for example on forks).
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - run: dotnet build -c Release tests/VietPayments.IntegrationTests
+      - run: dotnet test -c Release --no-build --project tests/VietPayments.IntegrationTests --filter-trait "Category=Integration"
+        env:
+          VIETPAYMENTS_MOMO_PARTNER_CODE: ${{ secrets.VIETPAYMENTS_MOMO_PARTNER_CODE }}
+          VIETPAYMENTS_MOMO_ACCESS_KEY: ${{ secrets.VIETPAYMENTS_MOMO_ACCESS_KEY }}
+          VIETPAYMENTS_MOMO_SECRET_KEY: ${{ secrets.VIETPAYMENTS_MOMO_SECRET_KEY }}
+          VIETPAYMENTS_VNPAY_TMN_CODE: ${{ secrets.VIETPAYMENTS_VNPAY_TMN_CODE }}
+          VIETPAYMENTS_VNPAY_HASH_SECRET: ${{ secrets.VIETPAYMENTS_VNPAY_HASH_SECRET }}
