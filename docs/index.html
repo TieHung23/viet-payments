@@ -257,7 +257,8 @@ await db.SaveChangesAsync(ct);</code></pre>
             return Results.BadRequest("Only a paid order can be refunded.");
         }
 
-        var refund = await payments.RefundAsync(order.Id, $"RF-{order.Id}", order.Amount, ct);
+        // The order id without its "DH" prefix: 32 characters, the most VNPay accepts.
+        var refund = await payments.RefundAsync(order.Id, order.Id[2..], order.Amount, ct);
         return Results.Ok(new { Status = refund.Status.ToString(), refund.ProviderCode, refund.ProviderMessage });
     });
 }</code></pre>

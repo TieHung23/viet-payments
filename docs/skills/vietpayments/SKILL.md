@@ -75,7 +75,7 @@ Then, in the project's own style:
 - Call `PaymentService.CreateAsync(orderId, "momo" or "vnpay", clientIp, ct)` from the checkout, and redirect the customer to `PayUrl`. First check that the order belongs to the signed-in customer. Handle `IsSuccess == false`, `InvalidOperationException` and `PaymentGatewayException`.
 - Replace the JSON answer of the return endpoint in `PaymentSetup.cs` with the project's result page. Show "waiting for confirmation" while the order is `Pending`.
 - Call `PaymentService.RefreshAsync` regularly for orders that stay pending, because an IPN can get lost. Use the project's job runner if it has one. For an example, download <https://tiehung23.github.io/viet-payments/example/solutions/PendingPaymentsJob.cs>.
-- Add a refund endpoint only if the user asks. It must be limited to staff, and it must store the refund id before calling `RefundAsync`: after an exception or an `Unknown` result, retry with the same id.
+- Add a refund endpoint only if the user asks. It must be limited to staff, and it must store the refund id (at most 32 characters) before calling `RefundAsync`: after an exception or an `Unknown` result, retry with the same id.
 - If the application runs behind a proxy, check that forwarded headers are configured, so the customer's IP address is right.
 - If the application has antiforgery or a global login requirement, make sure `/payments/*/ipn` can still be called.
 

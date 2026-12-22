@@ -104,7 +104,7 @@ public sealed class PaymentService(IEnumerable<IPaymentGateway> gateways, IOrder
     }
 
     /// <summary>
-    /// Refunds all or part of a paid order. The refund id is yours to choose, at most 50 characters. The money may already
+    /// Refunds all or part of a paid order. The refund id is yours to choose, at most 32 characters (VNPay's limit). The money may already
     /// be refunded when the result is Unknown or an exception is thrown: retry those with the same id. Use a new id only after Failed.
     /// Only call this for staff who are allowed to refund.
     /// </summary>
