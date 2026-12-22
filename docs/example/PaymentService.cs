@@ -104,7 +104,8 @@ public sealed class PaymentService(IEnumerable<IPaymentGateway> gateways, IOrder
     }
 
     /// <summary>
-    /// Refunds all or part of a paid order. Reuse the same refund id when retrying, so the gateway does not refund twice.
+    /// Refunds all or part of a paid order. The refund id is yours to choose, at most 50 characters. The money may already
+    /// be refunded when the result is Unknown or an exception is thrown: retry those with the same id. Use a new id only after Failed.
     /// Only call this for staff who are allowed to refund.
     /// </summary>
     public async Task<RefundResult> RefundAsync(string orderId, string refundId, long amount, CancellationToken ct = default)

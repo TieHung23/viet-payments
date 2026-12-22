@@ -262,7 +262,7 @@ await db.SaveChangesAsync(ct);</code></pre>
     });
 }</code></pre>
   </figure>
-  <p>A real shop also records each refund in its database.</p>
+  <p>If the status is <code>Unknown</code>, the money may already be refunded. Try again with the same refund id, never with a new one. A real shop also records each refund in its database.</p>
 </details>
 
 <h2 id="live">Before you take real money</h2>
