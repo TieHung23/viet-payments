@@ -10,7 +10,8 @@ public sealed record RefundResult
 
     /// <summary>
     /// The normalized status of the refund itself:
-    /// <see cref="PaymentStatus.Success"/>, <see cref="PaymentStatus.Pending"/> or <see cref="PaymentStatus.Failed"/>.
+    /// <see cref="PaymentStatus.Success"/>, <see cref="PaymentStatus.Pending"/>, <see cref="PaymentStatus.Failed"/>,
+    /// or <see cref="PaymentStatus.Unknown"/> when the money may have been refunded: check before refunding again.
     /// </summary>
     public required PaymentStatus Status { get; init; }
 

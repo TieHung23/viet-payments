@@ -110,12 +110,18 @@ internal sealed class MomoClient : IMomoClient
             throw new ArgumentException("MoMo transaction ids are numeric.", nameof(request));
         }
 
+        if (request.RefundId is not { Length: > 0 and <= 50 })
+        {
+            throw new ArgumentException("MoMo refund ids must have 1 to 50 characters.", nameof(request));
+        }
+
         // MoMo identifies a refund by a new orderId; the original payment is found through transId.
         var body = new MomoRefundRequest
         {
             PartnerCode = _options.PartnerCode,
             OrderId = request.RefundId,
-            RequestId = NewRequestId(),
+            // The caller's id, so MoMo answers a retry with the first result instead of a duplicate error.
+            RequestId = request.RefundId,
             Amount = request.Amount,
             TransId = transId,
             Lang = _options.Lang,

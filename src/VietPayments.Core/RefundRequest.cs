@@ -12,8 +12,8 @@ public sealed record RefundRequest
     public required string TransactionId { get; init; }
 
     /// <summary>
-    /// The merchant's unique id for this refund. Reuse the same id when retrying,
-    /// so the gateway does not refund twice.
+    /// The merchant's unique id for this refund. Reuse the same id when retrying after an exception or an unclear result,
+    /// so the gateway does not refund twice. Use a new id only after <see cref="PaymentStatus.Failed"/>.
     /// </summary>
     public required string RefundId { get; init; }
 

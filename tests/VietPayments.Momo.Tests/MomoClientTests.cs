@@ -176,6 +176,7 @@ public class MomoClientTests
         handler.Request!.RequestUri.ShouldBe(new Uri("https://test-payment.momo.vn/v2/gateway/api/refund"));
         var sent = JsonSerializer.Deserialize(handler.RequestBody!, MomoJsonContext.Default.MomoRefundRequest)!;
         sent.OrderId.ShouldBe("RF-1");
+        sent.RequestId.ShouldBe("RF-1");
         sent.TransId.ShouldBe(4088878653);
         sent.Description.ShouldBe("");
         sent.Signature.ShouldBe(MomoSignature.Sign("test-secret-key-not-real", MomoSignature.RefundRaw("test-access-key", sent)));
@@ -183,10 +184,13 @@ public class MomoClientTests
         result.TransactionId.ShouldBe("2820086739");
     }
 
-    [Fact]
-    public async Task Refund_rejects_a_non_numeric_transaction_id()
+    [Theory]
+    [InlineData("abc", "RF-1")]
+    [InlineData("4088878653", "")]
+    [InlineData("4088878653", "RF-4567890123456789012345678901234567890123456789012")]
+    public async Task Refund_rejects_ids_momo_would_refuse(string transactionId, string refundId)
     {
-        var refund = new RefundRequest { OrderId = "DH-001", TransactionId = "abc", RefundId = "RF-1", Amount = 1000 };
+        var refund = new RefundRequest { OrderId = "DH-001", TransactionId = transactionId, RefundId = refundId, Amount = 1000 };
 
         await Should.ThrowAsync<ArgumentException>(
             () => Client(FakeHttpHandler.Json(HttpStatusCode.OK, "{}")).RefundAsync(refund, TestContext.Current.CancellationToken));
