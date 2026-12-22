@@ -38,7 +38,7 @@ public class MomoSandboxTests
         created.IsSuccess.ShouldBeTrue($"{created.ProviderCode} {created.ProviderMessage}");
         created.PayUrl.ShouldStartWith("https://test-payment.momo.vn/");
 
-        var status = await momo.QueryAsync(orderId, ct);
+        var status = await momo.QueryAsync(new QueryPaymentRequest { OrderId = orderId }, ct);
         status.Status.ShouldBe(PaymentStatus.Pending, $"{status.ProviderCode} {status.ProviderMessage}");
     }
 }

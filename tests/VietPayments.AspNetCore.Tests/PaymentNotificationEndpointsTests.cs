@@ -23,7 +23,7 @@ public class PaymentNotificationEndpointsTests
 
         public Task<CreatePaymentResult> CreatePaymentAsync(CreatePaymentRequest request, CancellationToken ct = default) => throw new NotSupportedException();
 
-        public Task<PaymentStatusResult> QueryAsync(string orderId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<PaymentStatusResult> QueryAsync(QueryPaymentRequest request, CancellationToken ct = default) => throw new NotSupportedException();
 
         public Task<RefundResult> RefundAsync(RefundRequest request, CancellationToken ct = default) => throw new NotSupportedException();
     }

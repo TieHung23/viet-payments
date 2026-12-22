@@ -34,7 +34,7 @@ app.MapGet("/payments/momo/return", async (HttpRequest request, IMomoClient momo
         return Results.BadRequest(redirect.Error);
     }
 
-    var status = await momo.QueryAsync(redirect.OrderId, ct);
+    var status = await momo.QueryAsync(new QueryPaymentRequest { OrderId = redirect.OrderId }, ct);
     return Results.Ok(new { redirect.OrderId, MomoStatus = status.Status.ToString(), Order = orders.Get(redirect.OrderId) });
 });
 

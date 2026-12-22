@@ -17,11 +17,11 @@ public interface IPaymentGateway
     Task<CreatePaymentResult> CreatePaymentAsync(CreatePaymentRequest request, CancellationToken ct = default);
 
     /// <summary>Asks the gateway for the current status of an order.</summary>
-    /// <param name="orderId">The merchant's order id.</param>
+    /// <param name="request">The order to look up.</param>
     /// <param name="ct">A token to cancel the call.</param>
     /// <returns>The status reported by the gateway.</returns>
     /// <exception cref="PaymentGatewayException">The gateway could not be reached or its response could not be read.</exception>
-    Task<PaymentStatusResult> QueryAsync(string orderId, CancellationToken ct = default);
+    Task<PaymentStatusResult> QueryAsync(QueryPaymentRequest request, CancellationToken ct = default);
 
     /// <summary>Refunds all or part of a successful payment.</summary>
     /// <param name="request">The refund to make.</param>
