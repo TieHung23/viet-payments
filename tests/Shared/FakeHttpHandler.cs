@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text;
 
-namespace VietPayments.Momo.Tests;
+namespace VietPayments;
 
 // Records the last request and answers with a fixed response, so no test touches the network.
 internal sealed class FakeHttpHandler(Func<HttpResponseMessage> respond) : HttpMessageHandler
