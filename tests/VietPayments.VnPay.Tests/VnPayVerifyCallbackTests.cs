@@ -105,6 +105,15 @@ public class VnPayVerifyCallbackTests
         Client().VerifyCallback(Signed(("vnp_OrderInfo", "Thanh toán đơn hàng"))).IsValid.ShouldBeTrue();
 
     [Fact]
+    public void A_suspicious_payment_shows_its_transaction_status_as_the_code()
+    {
+        var result = Client().VerifyCallback(Signed(("vnp_TransactionStatus", "07")));
+
+        result.Status.ShouldBe(PaymentStatus.Unknown);
+        result.ProviderCode.ShouldBe("07");
+    }
+
+    [Fact]
     public void A_cancelled_payment_has_no_transaction_id()
     {
         var result = Client().VerifyCallback(Signed(("vnp_ResponseCode", "24"), ("vnp_TransactionStatus", "02"), ("vnp_TransactionNo", "0")));
