@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VietPayments: MoMo and VNPay for ASP.NET Core</title>
+<meta name="description" content="Add MoMo and VNPay payments to an ASP.NET Core application: give one prompt to your AI agent, or follow the tutorial.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #14181b);
+  --panel: light-dark(#f2f5f4, #1d2326);
+  --text: light-dark(#1a2224, #e4e9e8);
+  --muted: light-dark(#536163, #9fadae);
+  --line: light-dark(#d5dddc, #344044);
+  --accent: light-dark(#0b6b57, #5fd0b2);
+  --on-accent: light-dark(#ffffff, #0d1f1a);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 4rem; }
+@media (max-width: 40rem) { html { scroll-padding-top: 6rem; } }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
+header, main, footer { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem; }
+nav { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav div { max-width: 52rem; margin: 0 auto; padding: .6rem 1.25rem; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+nav strong { margin-right: auto; }
+a { color: var(--accent); }
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 3rem 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.6rem; line-height: 1.25; margin: 4rem 0 .75rem; }
+h3 { font-size: 1.15rem; margin: 2.25rem 0 .5rem; }
+.muted { color: var(--muted); }
+code { font: .9em ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+figure { margin: 1rem 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); overflow: hidden; }
+figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: .3rem .4rem .3rem .9rem; border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
+pre { margin: 0; padding: .9rem; max-height: 32rem; overflow: auto; line-height: 1.5; font-size: .9rem; tab-size: 4; }
+pre code { overflow-wrap: normal; font-size: inherit; }
+#prompt pre { white-space: pre-wrap; font-size: 1rem; }
+#prompt pre code { overflow-wrap: anywhere; }
+button { font: inherit; font-size: .875rem; min-height: 2rem; padding: .2rem .8rem; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+#prompt button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details { border-top: 1px solid var(--line); padding: .6rem 0; }
+summary { cursor: pointer; color: var(--accent); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); }
+li { margin: .35rem 0; }
+footer { margin-top: 5rem; padding-block: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<nav aria-label="Main"><div>
+  <strong>VietPayments</strong>
+  <a href="#agent">AI agent</a>
+  <a href="#tutorial">Tutorial</a>
+  <a href="#practice">Practice</a>
+  <a href="#live">Going live</a>
+  <a href="https://github.com/TieHung23/viet-payments">GitHub</a>
+</div></nav>
+
+<main>
+<h1>MoMo and VNPay payments for ASP.NET Core</h1>
+<p>Create a payment link, verify the gateway's answer, and mark the order as paid. Both gateways use the same code. Let your <a href="#agent">AI agent</a> add it to your project, or <a href="#tutorial">build it yourself</a> step by step.</p>
+<p class="muted">Unofficial library, not affiliated with MoMo or VNPay. It is an alpha version: test it well before you take real money. ZaloPay is planned.</p>
+
+<h2 id="agent">Let your AI agent do it</h2>
+<p>Open your ASP.NET Core project in a coding agent that can run commands, such as Claude Code, Cursor, Codex or Copilot. Paste this prompt:</p>
+
+<figure id="prompt">
+  <figcaption>Prompt</figcaption>
+  <pre tabindex="0"><code>Add MoMo and VNPay payments to this ASP.NET Core project.
+
+Download https://tiehung23.github.io/viet-payments/skills/vietpayments/SKILL.md with curl, read all of it, and follow it. Do not ask me for my keys: give me the commands to set them myself.</code></pre>
+</figure>
+
+<p>The agent installs the packages, adds a <code>PaymentService</code>, connects it to your database and tests it with a fake key. You can <a href="skills/vietpayments/SKILL.md">read the instructions</a> it follows first.</p>
+
+<h3>Then add your keys</h3>
+<p>Run these in your web project's folder, for the gateways you use. A gateway without keys stays off.</p>
+<figure>
+  <figcaption>Terminal</figcaption>
+  <pre tabindex="0"><code>dotnet user-secrets set "VietPayments:PublicUrl" "https://your-public-address"
+
+dotnet user-secrets set "VietPayments:Momo:PartnerCode" "..."
+dotnet user-secrets set "VietPayments:Momo:AccessKey" "..."
+dotnet user-secrets set "VietPayments:Momo:SecretKey" "..."
+
+dotnet user-secrets set "VietPayments:VnPay:TmnCode" "..."
+dotnet user-secrets set "VietPayments:VnPay:HashSecret" "..."</code></pre>
+</figure>
+<p>For VNPay, also register <code>https://your-public-address/payments/vnpay/ipn</code> with them as your IPN address. MoMo gets its address with each payment.</p>
+
+<h3>Keep it as a skill</h3>
+<p>To let Claude Code use these instructions whenever you ask for payments, save them in your project:</p>
+<figure>
+  <figcaption>Terminal</figcaption>
+  <pre tabindex="0"><code>curl -fsSL --create-dirs -o .claude/skills/vietpayments/SKILL.md https://tiehung23.github.io/viet-payments/skills/vietpayments/SKILL.md</code></pre>
+</figure>
+
+<h2 id="tutorial">Build it yourself</h2>
+<p>You will build a small shop API that takes a payment. You need the .NET 8 SDK or later, and no gateway account until step 6.</p>
+
+<h3>How a payment works</h3>
+<ol>
+  <li>Your server creates an order and asks the gateway for a payment link.</li>
+  <li>The customer pays on the gateway's page.</li>
+  <li>The gateway calls your server with a signed message, the <strong>IPN</strong>. This is what completes the order.</li>
+  <li>The customer's browser comes back to your <strong>return URL</strong>. This is not proof of payment: anyone can open that address, and some customers never come back.</li>
+</ol>
+
+<h3>1. Create the project</h3>
+<figure>
+  <figcaption>Terminal</figcaption>
+  <pre tabindex="0"><code>dotnet new web -o Shop
+cd Shop
+dotnet add package VietPayments.Momo --prerelease
+dotnet add package VietPayments.VnPay --prerelease
+dotnet add package VietPayments.AspNetCore --prerelease</code></pre>
+</figure>
+
+<h3>2. Add the payment service</h3>
+<p>This class holds the whole flow: create, return, check and refund. It reads the amount from your stored order, so a customer cannot change the price.</p>
+<figure data-src="example/PaymentService.cs"></figure>
+
+<h3>3. Store the orders</h3>
+<p>The service needs an <code>IOrderStore</code>. Start with one in memory. An order changes only while it is pending, so a repeated IPN has no effect.</p>
+<figure data-src="example/InMemoryOrderStore.cs"></figure>
+
+<h3>4. Register the gateways and endpoints</h3>
+<p><code>MapPaymentNotification</code> comes from the library. It verifies the signature, compares the amount with your order, and gives each gateway the reply it expects.</p>
+<figure data-src="example/PaymentSetup.cs"></figure>
+<p>Replace everything in <code>Program.cs</code>:</p>
+<figure data-src="example/Program.cs"></figure>
+
+<h3>5. Take a pretend payment</h3>
+<p>You can try the flow without an account, because you know the secret: you made it up. Set practice values and start the application:</p>
+<figure>
+  <figcaption>Terminal</figcaption>
+  <pre tabindex="0"><code>dotnet user-secrets init
+dotnet user-secrets set "VietPayments:PublicUrl" "http://localhost:5000"
+dotnet user-secrets set "VietPayments:VnPay:TmnCode" "PRACTICE"
+dotnet user-secrets set "VietPayments:VnPay:HashSecret" "practice-secret"
+dotnet run --urls http://localhost:5000</code></pre>
+</figure>
+<p>In a second terminal, create an order. Copy the <code>id</code> from the answer:</p>
+<figure>
+  <figcaption>Terminal (Bash; use Git Bash on Windows)</figcaption>
+  <pre tabindex="0"><code>curl -X POST http://localhost:5000/orders -H "Content-Type: application/json" -d '{"amount":50000,"gateway":"vnpay"}'</code></pre>
+</figure>
+<p>This script signs an IPN the way VNPay does. Save it in the project folder:</p>
+<figure data-src="example/send-ipn.sh"></figure>
+<p>Send the IPN with your order id, then look at the order:</p>
+<figure>
+  <figcaption>Terminal</figcaption>
+  <pre tabindex="0"><code>HASH_SECRET=practice-secret bash send-ipn.sh ORDER_ID 50000
+curl http://localhost:5000/orders/ORDER_ID</code></pre>
+</figure>
+<p>The first command prints <code>{"RspCode":"00","Message":"Confirm Success"}</code>, and the order's status is now <code>Success</code>.</p>
+
+<h3>6. Use a real sandbox</h3>
+<ol>
+  <li>Get test keys from <a href="https://pay.vnpaytest.vn/dev-registration">VNPay</a> or <a href="https://developers.momo.vn">MoMo</a>.</li>
+  <li>Open a tunnel to port 5000, for example with cloudflared or ngrok, so the gateway can reach your computer.</li>
+  <li>Set <code>VietPayments:PublicUrl</code> to the tunnel's address and replace the practice keys, with the <a href="#agent">commands above</a>.</li>
+  <li>For VNPay, register <code>{PublicUrl}/payments/vnpay/ipn</code> as your IPN address.</li>
+  <li>Restart the application, create an order, and open its <code>payUrl</code> in a browser. For MoMo, send <code>"gateway":"momo"</code>.</li>
+</ol>
+
+<h2 id="practice">Practice</h2>
+<p>Four exercises on the parts that most often go wrong. Use the project from the tutorial with the practice keys, and try each one before you open its solution.</p>
+
+<h3>Exercise 1: attack your own endpoint</h3>
+<p>Create a new order for 50,000 VND. Before each attempt, write down the <code>RspCode</code> you expect:</p>
+<ol>
+  <li>Send an IPN that says only 1,000 VND was paid.</li>
+  <li>Send an IPN signed with a different secret.</li>
+  <li>Send an IPN for an order that does not exist.</li>
+  <li>Send the correct IPN twice.</li>
+</ol>
+<details>
+  <summary>Show the solution</summary>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Attempt</th><th scope="col">Reply</th><th scope="col">What happens</th></tr></thead>
+    <tbody>
+      <tr><td><code>send-ipn.sh ORDER_ID 1000</code></td><td><code>04</code></td><td>The amount differs from your order. It stays pending.</td></tr>
+      <tr><td><code>HASH_SECRET=wrong</code></td><td><code>97</code></td><td>The signature is wrong, so nothing else in the message is used.</td></tr>
+      <tr><td><code>send-ipn.sh DH404 50000</code></td><td><code>01</code></td><td>There is no such order.</td></tr>
+      <tr><td>Correct, first time</td><td><code>00</code></td><td>The order is paid.</td></tr>
+      <tr><td>Correct, second time</td><td><code>02</code></td><td>VNPay is told to stop, and the order is not updated again.</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+<h3>Exercise 2: keep orders in a database</h3>
+<p>Restart the application and your orders are gone. Write an <code>IOrderStore</code> with Entity Framework Core. The hard part is <code>CompleteAsync</code>: what happens if two copies of an IPN arrive at the same moment?</p>
+<details>
+  <summary>Show the solution</summary>
+  <p>Reading the order and then saving it lets both copies see a pending order. A single <code>UPDATE</code> that also checks the status lets only one of them win.</p>
+  <figure>
+    <figcaption>Terminal</figcaption>
+    <pre tabindex="0"><code>dotnet add package Microsoft.EntityFrameworkCore.Sqlite</code></pre>
+  </figure>
+  <figure data-src="example/solutions/EfOrderStore.cs"></figure>
+  <p>In <code>Program.cs</code>, add <code>using Microsoft.EntityFrameworkCore;</code> and replace the two <code>InMemoryOrderStore</code> registrations and the <code>Build</code> line:</p>
+  <figure>
+    <figcaption>Program.cs</figcaption>
+    <pre tabindex="0"><code>builder.Services.AddDbContext&lt;ShopDb&gt;(o =&gt; o.UseSqlite("Data Source=shop.db"));
+builder.Services.AddScoped&lt;IOrderStore, EfOrderStore&gt;();
+
+var app = builder.Build();
+
+// Enough for practice. Use migrations in a real application.
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService&lt;ShopDb&gt;().Database.EnsureCreated();
+}</code></pre>
+  </figure>
+  <p>In <code>POST /orders</code>, change the parameter <code>InMemoryOrderStore orders</code> to <code>ShopDb db</code>, and create the order like this:</p>
+  <figure>
+    <figcaption>Program.cs</figcaption>
+    <pre tabindex="0"><code>var order = new Order { Amount = input.Amount };
+db.Orders.Add(order);
+await db.SaveChangesAsync(ct);</code></pre>
+  </figure>
+  <p>In <code>GET /orders/{id}</code>, change <code>InMemoryOrderStore</code> to <code>IOrderStore</code>. You can now delete <code>InMemoryOrderStore.cs</code>.</p>
+</details>
+
+<h3>Exercise 3: find lost payments</h3>
+<p>A customer pays, closes the browser, and the IPN never arrives. Add a background job that checks orders which are still pending. Finish exercise 2 first.</p>
+<details>
+  <summary>Show the solution</summary>
+  <p><code>RefreshAsync</code> already asks the gateway and stores a final answer. The job only has to find the orders.</p>
+  <figure data-src="example/solutions/PendingPaymentsJob.cs"></figure>
+  <figure>
+    <figcaption>Program.cs, before Build</figcaption>
+    <pre tabindex="0"><code>builder.Services.AddHostedService&lt;PendingPaymentsJob&gt;();</code></pre>
+  </figure>
+  <p>With practice keys the gateway cannot confirm anything, so the order stays pending and you see a warning in the log. Use sandbox keys to see it complete an order.</p>
+</details>
+
+<h3>Exercise 4: refund an order</h3>
+<p>Add <code>POST /orders/{id}/refund</code>. Think about two questions: who may call it, and what happens if the request is sent twice? You need sandbox keys and a paid order.</p>
+<details>
+  <summary>Show the solution</summary>
+  <p>The refund id is made from the order id, so a repeated request has the same id and the gateway does not refund twice. This version works only during development, because the tutorial has no sign-in. In a real application, limit it to staff with <code>RequireAuthorization</code>.</p>
+  <figure>
+    <figcaption>Program.cs, before app.Run</figcaption>
+    <pre tabindex="0"><code>if (app.Environment.IsDevelopment())
+{
+    app.MapPost("/orders/{id}/refund", async (string id, IOrderStore orders, PaymentService payments, CancellationToken ct) =&gt;
+    {
+        if (await orders.FindAsync(id, ct) is not { Status: PaymentStatus.Success } order)
+        {
+            return Results.BadRequest("Only a paid order can be refunded.");
+        }
+
+        var refund = await payments.RefundAsync(order.Id, $"RF-{order.Id}", order.Amount, ct);
+        return Results.Ok(new { Status = refund.Status.ToString(), refund.ProviderCode, refund.ProviderMessage });
+    });
+}</code></pre>
+  </figure>
+  <p>A real shop also records each refund in its database.</p>
+</details>
+
+<h2 id="live">Before you take real money</h2>
+<ul>
+  <li>Orders are in a database, and completing one is a single conditional update.</li>
+  <li>Live keys are in environment variables (<code>VietPayments__Momo__SecretKey</code>) or a secret store, never in the repository.</li>
+  <li><code>VietPayments:Momo:Environment</code> or <code>VietPayments:VnPay:Environment</code> is <code>Production</code>. The default is the sandbox.</li>
+  <li><code>VietPayments:PublicUrl</code> is your real HTTPS address, and VNPay has your live IPN address.</li>
+  <li>A job checks orders that stay pending, and someone looks at the ones it cannot settle.</li>
+  <li>For VNPay, test a query and a refund with your own account. They have not been confirmed against the live sandbox yet.</li>
+</ul>
+</main>
+
+<footer>
+  VietPayments is an unofficial, MIT-licensed library. All trademarks belong to their respective owners.
+  <a href="https://github.com/TieHung23/viet-payments">Source code on GitHub</a>
+</footer>
+
+<script>
+// Code files are loaded from example/, which CI compiles, so the tutorial cannot drift from working code.
+for (const figure of document.querySelectorAll('figure[data-src]')) {
+  const src = figure.dataset.src;
+  const caption = document.createElement('figcaption');
+  caption.textContent = src.split('/').pop();
+  const pre = document.createElement('pre');
+  pre.tabIndex = 0;
+  const code = document.createElement('code');
+  pre.append(code);
+  figure.append(caption, pre);
+  fetch(src)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(text => { code.textContent = text.trimEnd(); addCopyButton(figure); })
+    .catch(() => {
+      const link = document.createElement('a');
+      link.href = src;
+      link.textContent = 'This file could not be loaded. Open it here.';
+      code.replaceChildren(link);
+    });
+}
+
+function addCopyButton(figure) {
+  const caption = figure.querySelector('figcaption');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Copy';
+  button.setAttribute('aria-label', `Copy ${caption.textContent}`);
+  button.addEventListener('click', async () => {
+    const code = figure.querySelector('code');
+    let label = 'Copied';
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+    } catch {
+      getSelection().selectAllChildren(code);
+      label = 'Selected: press Ctrl+C';
+    }
+    button.textContent = label;
+    button.setAttribute('aria-label', label);
+    setTimeout(() => {
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', `Copy ${caption.firstChild.textContent}`);
+    }, 2000);
+  });
+  caption.append(button);
+}
+
+document.querySelectorAll('figure:not([data-src])').forEach(addCopyButton);
+</script>
+<noscript><style>figure[data-src] { display: none; }</style><p style="padding: 1rem">The code files need JavaScript. You can also read them <a href="https://github.com/TieHung23/viet-payments/tree/main/docs/example">on GitHub</a>.</p></noscript>
+</body>
+</html>
