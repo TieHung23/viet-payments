@@ -52,8 +52,9 @@ app.MapPost("/orders", async (CreateOrder input, HttpContext http, OrderStore or
     return Results.Ok(new { order.Id, payment.PayUrl });
 });
 
-// 2. The customer comes back here. This redirect is NOT proof of payment: it only shows what the gateway's query API says.
-//    The order itself is updated by the IPN below.
+// 2. The customer comes back here. This redirect is NOT proof of payment, so ask the gateway's query API.
+//    Its answer also completes the order when no IPN arrived: MoMo, for example, may send none for a cancelled payment.
+//    A real application should also query old pending orders regularly, because some customers never come back.
 app.MapGet("/payments/{name}/return", async (string name, HttpRequest request, IEnumerable<IPaymentGateway> gateways, OrderStore orders, CancellationToken ct) =>
 {
     if (gateways.FirstOrDefault(g => g.Name == name) is not { } gateway)
@@ -75,6 +76,7 @@ app.MapGet("/payments/{name}/return", async (string name, HttpRequest request, I
     try
     {
         var status = await gateway.QueryAsync(new QueryPaymentRequest { OrderId = order.Id, CreatedAt = order.PaymentCreatedAt }, ct);
+        orders.ApplyQuery(status);
         return Results.Ok(new { GatewayStatus = status.Status.ToString(), status.ProviderCode, status.ProviderMessage, Order = orders.Get(order.Id) });
     }
     catch (PaymentGatewayException ex)
