@@ -27,20 +27,17 @@ internal sealed class MomoOptionsValidator : IValidateOptions<MomoOptions>
             errors.Add("MoMo Lang must be \"vi\" or \"en\".");
         }
 
-        if (!IsHttpUrl(options.RedirectUrl))
+        // Unset URLs are allowed: they can come from each request instead.
+        if (options.RedirectUrl is { IsAbsoluteUri: false })
         {
-            errors.Add("MoMo RedirectUrl must be an absolute http(s) URL.");
+            errors.Add("MoMo RedirectUrl must be an absolute URL or app link.");
         }
 
-        if (!IsHttpUrl(options.IpnUrl))
+        if (options.IpnUrl is { } url && !(url.IsAbsoluteUri && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp)))
         {
             errors.Add("MoMo IpnUrl must be an absolute http(s) URL.");
         }
 
         return errors.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(errors);
     }
-
-    // Unset is allowed: the URL can come from each request instead.
-    private static bool IsHttpUrl(Uri? url) =>
-        url is null || (url.IsAbsoluteUri && (url.Scheme == Uri.UriSchemeHttps || url.Scheme == Uri.UriSchemeHttp));
 }
