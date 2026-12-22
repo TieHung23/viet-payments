@@ -8,4 +8,8 @@
     <ProjectReference Include="..\..\src\VietPayments.VnPay\VietPayments.VnPay.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Shared\FakeHttpHandler.cs" />
+  </ItemGroup>
+
 </Project>

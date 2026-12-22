@@ -94,7 +94,12 @@ Endpoint kiểm tra chữ ký trước tiên, từ chối đơn không tồn t�
 ```csharp
 // Redirect của khách KHÔNG phải bằng chứng thanh toán. Kiểm tra chữ ký rồi hỏi lại MoMo:
 var redirect = momo.VerifyCallback(PaymentCallbackReader.ReadQuery(request));
-var status = await momo.QueryAsync(new QueryPaymentRequest { OrderId = redirect.OrderId! }, ct);   // Pending, Success, Failed, Cancelled, Refunded
+if (!redirect.IsValid)
+{
+    return Results.BadRequest();   // link giả mạo hoặc thiếu dữ liệu
+}
+
+var status = await momo.QueryAsync(new QueryPaymentRequest { OrderId = redirect.OrderId }, ct);   // Pending, Success, Failed, Cancelled, Refunded
 
 var refund = await momo.RefundAsync(new RefundRequest
 {

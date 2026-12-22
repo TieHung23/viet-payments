@@ -219,14 +219,15 @@ internal sealed class VnPayClient : IVnPayClient
         }
 
         var responseCode = data.GetValueOrDefault("vnp_ResponseCode");
+        var transactionStatus = data.GetValueOrDefault("vnp_TransactionStatus");
         return new CallbackVerificationResult
         {
             IsValid = true,
             OrderId = orderId,
             Amount = amount,
-            Status = VnPayResultCodes.ToPaymentStatus(responseCode, data.GetValueOrDefault("vnp_TransactionStatus")),
+            Status = VnPayResultCodes.ToPaymentStatus(responseCode, transactionStatus),
             TransactionId = TransactionId(data.GetValueOrDefault("vnp_TransactionNo")),
-            ProviderCode = responseCode,
+            ProviderCode = responseCode == "00" ? transactionStatus : responseCode,
         };
     }
 

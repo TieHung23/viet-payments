@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- MoMo: refund ids must have 1 to 50 characters. Unclear refund results (codes `40`, `41`, `43`, `99` and unlisted ones) are now `Unknown` instead of `Failed`.
+- AspNetCore: `MapPaymentNotification` logs `Unknown` results as warnings.
+
+### Fixed
+- MoMo: retrying a refund with the same `RefundId` sends the same `requestId`, so MoMo returns the first result instead of a duplicate error.
+- MoMo: `MomoOptions.RedirectUrl` accepts app links.
+- VNPay: a callback's `ProviderCode` is the transaction status when the response code is `00`, as in query and refund results.
+
 ## [0.1.0-alpha.1] - 2026-12-22
 
 ### Added

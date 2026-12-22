@@ -91,6 +91,7 @@ Response: `partnerCode, requestId, orderId, extraData, amount, transId, payType,
 - Request: `partnerCode, orderId, requestId, amount, transId, lang, description, transGroup?, signature`.
 - Response: `partnerCode, orderId, requestId, amount, transId, resultCode, message, responseTime, transGroup?`.
 - `/refund/query` takes the **refund's** `orderId` and returns `refundTrans` (refunds with `amount`, `resultCode`, `transId`, `createdTime`).
+- `requestId` is the caller's refund id, so a retry gets the first result back. Codes `40`, `41`, `43`, `99` and unlisted codes do not prove that nothing was refunded, so they map to `Unknown`.
 - `transGroup` is only for Buy Now Pay Later: not supported yet.
 
 ## resultCode and normalized status
@@ -111,7 +112,7 @@ Proposed mapping to `PaymentStatus` (always keep the original code in `ProviderC
 
 Codes `10–47` (maintenance, bad format, merchant authentication failed, duplicated `requestId`/`orderId`, invalid amount...) are **request errors**, not transaction statuses. Codes `1080, 1081, 1088` are refund errors.
 
-Requests that return a non-final code may be retried; for final codes MoMo is idempotent on `requestId`.
+For final codes MoMo is idempotent on `requestId`: sending it again returns the same result. For non-final codes it answers `40` (duplicated `requestId`).
 
 ## Test vectors
 
